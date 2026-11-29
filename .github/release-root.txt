@@ -1,0 +1,14 @@
+# Top-level entries of the release zip. The in-plugin updater cannot create new
+# ones (the plugin folder belongs to root): see check_release_root.py.
+# New Python modules go in py_modules/, scripts in scripts/.
+LICENSE
+README.md
+conf_schemas/
+dist/
+init.json
+main.py
+package.json
+plugin.json
+py_modules/
+scripts/
+updater.py

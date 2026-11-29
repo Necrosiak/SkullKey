@@ -54,6 +54,9 @@ jobs:
           cd out
           zip -r ../SkullKey.zip SkullKey/
 
+      - name: Refuse new top-level files (in-plugin updater)
+        run: python3 .github/check_release_root.py SkullKey.zip .github/release-root.txt
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
