@@ -470,6 +470,14 @@ def action_getgames(filter_str="", installed="false", limited="false", access_fi
     emit("GameGrid", grid)
 
 
+def action_refreshgrid(filter_str="", installed="false", access_filter=""):
+    """Background half of the tab: fresh grid, then a runtime update if one is
+    already installed (nothing is downloaded for players without a game)."""
+    build_grid(filter_str, installed, access_filter)
+    if xbox_tools.current("runtime"):
+        xbox_tools.ensure(update=True, components=("runtime",))
+
+
 def _entry(pid):
     # A game page only needs what the grid already knows: no engine checks.
     for p, info, access in catalogue(refresh=False, unsupported=None, budget=0):
@@ -912,7 +920,8 @@ def action_run(pid):
     if not access["playable"]:
         print("A Game Pass subscription is required to play this game.", file=sys.stderr)
         return 3
-    xbox_tools.ensure(update=True)
+    # Only what is missing: updates are fetched from the tab, never in front of a launch.
+    xbox_tools.ensure(update=False)
     runner = None
     with xbox_tools.hold(f"run-{pid}"):
         xbox_prefix.ensure_prefix(pid)
@@ -1159,7 +1168,7 @@ ACTIONS = {
     "refresh": lambda a: action_refresh(),
     "move": lambda a: action_move(a[0], a[1] if len(a) > 1 else ""),
     "moveworker": lambda a: move_worker(a[0], a[1] if len(a) > 1 else ""),
-    "refreshgrid": lambda a: build_grid(a[0] if a else "", a[1] if len(a) > 1 else "false", a[2] if len(a) > 2 else ""),
+    "refreshgrid": lambda a: action_refreshgrid(*a[:3]),
     "autoupdate": lambda a: action_autoupdate(),
     "getsetting": lambda a: action_getsetting(*(a or [""])),
     "savesetting": lambda a: action_savesetting(*(a or [""])),

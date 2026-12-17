@@ -108,9 +108,37 @@ class ToolsTest(unittest.TestCase):
             self.t.ensure(update=True, components=("backend",), present=lambda k: True)
             self.assertEqual(inst.call_count, 1)
 
+    def test_engine_check_does_not_postpone_the_runtime(self):
+        # The tab checks the engine; the runtime still has to be looked at.
+        with mock.patch.object(self.t, "install_component") as inst, \
+             mock.patch.object(self.t, "latest_releases", return_value={
+                 "backend": ("backend-v9", []), "runtime": ("runtime-9", [])}):
+            self.t.ensure(update=True, components=("backend",), present=lambda k: True)
+            self.t.ensure(update=True, components=("runtime",), present=lambda k: True)
+        self.assertEqual([c.args[0] for c in inst.call_args_list], ["backend", "runtime"])
+
+    def test_unsuitable_runtime_is_refused_before_the_download(self):
+        name = "nexus-runtime-11.0-experimental-gbbb"
+        rel = dict(release("runtime-11.0-experimental-gbbb", name + "-x86_64.tar.xz",
+                           name + "-x86_64.sha512sum", "candidate.json"), published_at="2026-12-16T10:00:00Z")
+
+        def fetch(url):
+            if url.endswith("candidate.json"):
+                return {"requiresBackendVersion": "9.0.0"}
+            return [rel] if "nexus-runtime/" in url else []
+        download = mock.Mock()
+        with self.assertRaises(self.t.ToolsError):
+            self.t.install_component("runtime", fetch=fetch, download=download)
+        download.assert_not_called()
+
+    def test_renamed_fallback_launcher_is_recognised(self):
+        n = "Nexus-Launcher-0.5.1-x86_64.AppImage"
+        a, c = self.t.pick_assets("launcher", release("v0.5.1", "candidate.json", n, n + ".sha512sum")["assets"])
+        self.assertEqual((a["name"], c["name"]), (n, n + ".sha512sum"))
+
     def test_missing_component_installed_even_when_throttled(self):
         (self.t.XBOX_DIR / "cache").mkdir(parents=True, exist_ok=True)
-        (self.t.XBOX_DIR / "cache" / "last-check").write_text(str(time.time()))
+        (self.t.XBOX_DIR / "cache" / "last-check-backend").write_text(str(time.time()))
         with mock.patch.object(self.t, "install_component") as inst:
             self.t.ensure(update=True, components=("backend",), present=lambda k: False)
             inst.assert_called_once()

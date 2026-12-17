@@ -4,9 +4,10 @@ AppImage — always from the official domsvoboda/xodus-nexus and
 domsvoboda/nexus-runtime releases, checked against their published SHA-512
 sums.
 
-Updates happen on use (tab opened, game launched), at most every 6 hours, and
-never while an install or a game is running: a running game keeps the files
-it started with. A failed download or checksum keeps the version in place."""
+Updates happen when the Xbox tab is opened, in the background for the runtime
+(about 380 MB, never in front of a game launch), at most every 6 hours per
+component, and never while an install or a game is running: a running game
+keeps the files it started with. A failed download or checksum keeps the version in place."""
 
 import contextlib
 import json
@@ -37,7 +38,7 @@ FAMILIES = {
     "runtime": (re.compile(r"^runtime-"),
                 re.compile(r"^(xodus-)?nexus-runtime-.+-x86_64\.tar\.xz$")),
     "launcher": (re.compile(r"^v\d+(\.\d+)*$"),
-                 re.compile(r"^Xodus-Nexus-[\d.]+-x86_64\.AppImage$")),
+                 re.compile(r"^(Xodus-Nexus|Nexus-Launcher)-[\d.]+-x86_64\.AppImage$")),
 }
 
 
@@ -130,6 +131,21 @@ def runtime_fits_engine(runtime_dir):
     return not need or (have is not None and have >= need)
 
 
+def check_requirement(assets, fetch=http_json):
+    """Same check from the small candidate.json of a runtime release, before
+    downloading several hundred MB that would then be refused."""
+    cand = next((a for a in assets if a["name"] == "candidate.json"), None)
+    if not cand:
+        return
+    try:
+        need = _version_tuple(fetch(cand["browser_download_url"]).get("requiresBackendVersion"))
+    except Exception:
+        return                      # the check on the unpacked files still applies
+    have = engine_version()
+    if need and (have is None or have < need):
+        raise ToolsError("This Xbox runtime needs a newer Xbox engine.")
+
+
 def pick_assets(kind, assets):
     """(archive asset, checksum asset) for a release, ignoring -source files."""
     _, name_re = FAMILIES[kind]
@@ -176,6 +192,8 @@ def install_component(kind, fetch=http_json, download=http_download):
         raise ToolsError(f"No {kind} release found.")
     tag, assets = rel
     archive, checksum = pick_assets(kind, assets)
+    if kind == "runtime":
+        check_requirement(assets, fetch)
     root = XBOX_DIR / kind
     cache = XBOX_DIR / "cache"
     root.mkdir(parents=True, exist_ok=True)
@@ -243,11 +261,11 @@ OWN_ENGINE = "engine-file-keychain"
 # `key-chain-file` feature switched on (see xodus-engine/BUILD.md), published
 # as a SkullKey release asset and pinned here by checksum. A different pinned
 # version replaces the installed one when no install or game is running.
-OWN_ENGINE_VERSION = (0, 2, 14)
-OWN_ENGINE_ASSET = "xodus-engine-skullkey-0.2.14-linux-x86_64.tar.xz"
-OWN_ENGINE_URL = "https://github.com/Necrosiak/SkullKey/releases/download/v1.21.7/" + OWN_ENGINE_ASSET
-OWN_ENGINE_SHA512 = ("90285f2df5fe8bf3d37d3c526dbbc6f850bdce72b59906fdf9062e4e7f2e40bbc5b1a5ae3ac8566a0cd4324965cb3237"
-                     "dc65b99580d2676bd1e2bbf655f28d3a")
+OWN_ENGINE_VERSION = (0, 2, 22)
+OWN_ENGINE_ASSET = "xodus-engine-skullkey-0.2.22-linux-x86_64.tar.xz"
+OWN_ENGINE_URL = "https://github.com/Necrosiak/SkullKey/releases/download/v1.22.0/" + OWN_ENGINE_ASSET
+OWN_ENGINE_SHA512 = ("479e4e9d9dc6efa9a289a8b2c65c34c81bdffbfcee9fe0b21c6f7324bfe23753663a44071cc7c9361a9bc5011536fcd0"
+                     "68624fcfde79630dea1455bc30f4e751")
 
 
 def install_own_engine(download=None):
@@ -395,19 +413,26 @@ def ensure(update=True, components=("backend", "runtime"), present=present):
             result["errors"].append(str(e))
     if not update or busy():
         return result
-    stamp = XBOX_DIR / "cache" / "last-check"
-    try:
-        if time.time() - float(stamp.read_text()) < UPDATE_EVERY:
-            return result
-    except (OSError, ValueError):
-        pass
-    stamp.parent.mkdir(parents=True, exist_ok=True)
-    stamp.write_text(str(time.time()))
+    # One stamp per component: opening the tab checks the engine only, and used
+    # to mark the runtime as checked too, so it was never updated.
+    due = []
+    for kind in components:
+        stamp = XBOX_DIR / "cache" / f"last-check-{kind}"
+        try:
+            if time.time() - float(stamp.read_text()) < UPDATE_EVERY:
+                continue
+        except (OSError, ValueError):
+            pass
+        stamp.parent.mkdir(parents=True, exist_ok=True)
+        stamp.write_text(str(time.time()))
+        due.append(kind)
+    if not due:
+        return result
     try:
         latest = latest_releases()
     except Exception:
         return result
-    for kind in components:
+    for kind in due:
         if kind in missing or kind not in latest:
             continue
         if (current(kind) or {}).get("version") != latest[kind][0]:

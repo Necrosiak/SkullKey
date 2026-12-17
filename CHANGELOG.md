@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.22.1 — 2026-12-17
+
+### Xbox (experimental)
+
+- **The Xbox runtime, the Proton version that starts the games, was almost never updated.** Opening the tab postponed its check by 6 hours, and the check only ran when a game started. It now updates in the background when you open the Xbox tab, if you already have it, and no longer downloads an update in front of a game launch.
+- **Xbox engine 0.2.22** (was 0.2.14). It fixes games whose packages contain empty files, which never finished downloading, and keeps valid progress when a large download is interrupted. Your Microsoft sign-in is kept.
+- A runtime that needs a newer engine is now refused before its 380 MB download, not after.
+- The backup sign-in window can be downloaded again: its file had been renamed by its authors.
+
+Validation: all tests pass. On a BC-250, an existing sign-in worked unchanged with the new engine, the runtime went from October 28 to December 16, and Retro Classics was downloaded, licensed and opened in fullscreen. Larger games, controller input and the backup sign-in window were not tested.
+
+**Full changelog:** [v1.22.0...v1.22.1](https://github.com/Necrosiak/SkullKey/compare/v1.22.0...v1.22.1)
+
 ## 1.22.0 — 2026-12-17
 
 ### New look
