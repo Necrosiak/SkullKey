@@ -1,10 +1,12 @@
-import { ModalRoot, Navigation, PanelSection, PanelSectionRow, ServerAPI, showModal } from "decky-frontend-lib";
+import { Focusable, ModalRoot, Navigation, ServerAPI, showModal } from "decky-frontend-lib";
 import { VFC, useEffect, useState } from "react";
-import { FaCog, FaStore } from "react-icons/fa";
+import { FaCog, FaDownload, FaExpandAlt, FaGamepad, FaPlay, FaPuzzlePiece, FaSkull, FaStore } from "react-icons/fa";
 import QRCode from "react-qr-code";
 import { StoreContent, ContentType, StoreTabsContent, ExecuteArgs, ActionSet } from "./Types/Types";
 import { executeAction } from "./Utils/executeAction";
 import { ActionCard, storeTheme, ACCENT } from "./Components/Styled";
+import { CARD, Kit, MUTED, NavRow, PanelSection, Plain, Press, Tile } from "./Components/Kit";
+import { DOWNLOADS_ROUTE } from "./Components/DownloadsSection";
 import { requestSkullKeyExpanded } from "./expandedAccess";
 import { t, tabLabel } from "./i18n";
 
@@ -84,58 +86,83 @@ export const MainMenu: VFC<{ serverApi: ServerAPI; content: StoreContent; initAc
     const gameTabs = storeTabs.filter((t) => (t.Category ?? "games") === "games");
     const mediaTabs = storeTabs.filter((t) => t.Category === "media");
 
-    const renderCards = (group: typeof storeTabs, category: string) =>
-        group.map((tab, index) => {
-            const theme = storeTheme(tab.Title);
-            const Icon = theme.icon;
-            return (
-                <PanelSectionRow key={tab.Title}>
-                    <ActionCard big center={false} color={theme.color} onClick={() => openStore(category, index)}>
-                        <Icon size={16} style={{ color: theme.color, flexShrink: 0 }} />
-                        <span style={{ flex: 1, textAlign: "left", fontWeight: 600 }}>{tabLabel(tab.Title)}</span>
-                        <span style={{ fontSize: 10, color: theme.color }}>▶</span>
-                    </ActionCard>
-                </PanelSectionRow>
-            );
-        });
+    const go = (route: string) => {
+        Navigation.CloseSideMenus();
+        closeModal?.();
+        Navigation.Navigate(route);
+    };
+    const renderRows = (group: typeof storeTabs, category: string) => (
+        <Focusable flow-children="column" style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+            {group.map((tab, index) => {
+                const { color, icon } = storeTheme(tab.Title);
+                return <NavRow key={tab.Title} icon={icon} color={color} label={tabLabel(tab.Title)} onClick={() => openStore(category, index)} />;
+            })}
+        </Focusable>
+    );
 
     return (
-        <>
-            <PanelSection><PanelSectionRow>
-                <ActionCard color={ACCENT} onClick={() => { closeModal?.(); requestSkullKeyExpanded(); }}>{t("view_expanded")}</ActionCard>
-            </PanelSectionRow></PanelSection>
+        <Kit>
+            <Plain><Header serverApi={serverApi} onDownloads={() => go(DOWNLOADS_ROUTE)}
+                onExpand={() => { closeModal?.(); requestSkullKeyExpanded(); }} /></Plain>
             {storeTabs.length === 0 && (
-                <PanelSection title={t("stores")}>
-                    <PanelSectionRow>
-                        <ActionCard big color={ACCENT} center={false} onClick={() => openStore()}>
-                            <FaStore size={16} />
-                            <span style={{ flex: 1, textAlign: "left" }}>{t("open_store")}</span>
-                        </ActionCard>
-                    </PanelSectionRow>
+                <PanelSection title={t("stores")} icon={FaStore}>
+                    <NavRow icon={FaStore} label={t("open_store")} onClick={() => openStore()} />
                 </PanelSection>
             )}
             {gameTabs.length > 0 && (
-                <PanelSection title={t("cat_games")}>
-                    {renderCards(gameTabs, "games")}
-                </PanelSection>
+                <PanelSection title={t("cat_games")} icon={FaGamepad}>{renderRows(gameTabs, "games")}</PanelSection>
             )}
             {mediaTabs.length > 0 && (
-                <PanelSection title={t("cat_media")}>
-                    {renderCards(mediaTabs, "media")}
-                </PanelSection>
+                <PanelSection title={t("cat_media")} icon={FaPlay}>{renderRows(mediaTabs, "media")}</PanelSection>
             )}
-            <PanelSection title={t("plugin")}>
-                <PanelSectionRow>
-                    <ActionCard color="#67a3ff" center={false} onClick={() => {
-                        Navigation.CloseSideMenus();
-                        if (closeModal) closeModal();
-                        Navigation.Navigate("/about-skullkey");
-                    }}>
-                        <FaCog size={13} />
-                        <span style={{ flex: 1, textAlign: "left" }}>{t("settings_about")}</span>
-                    </ActionCard>
-                </PanelSectionRow>
+            <PanelSection title={t("plugin")} icon={FaPuzzlePiece}>
+                <Focusable flow-children="column" style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                    <NavRow icon={FaDownload} label={t("dl_title")} onClick={() => go(DOWNLOADS_ROUTE)} />
+                    <NavRow icon={FaCog} label={t("settings_about")} onClick={() => go("/about-skullkey")} />
+                </Focusable>
             </PanelSection>
-        </>
+        </Kit>
+    );
+};
+
+// Top card: version, the download in progress when there is one, expanded view.
+const GOLD = storeTheme("classics").color;
+const Header: VFC<{ serverApi: ServerAPI; onDownloads: () => void; onExpand: () => void }> = ({ serverApi, onDownloads, onExpand }) => {
+    const [version, setVersion] = useState("");
+    const [dl, setDl] = useState<{ title: string; pct: number } | null>(null);
+    useEffect(() => {
+        let alive = true;
+        serverApi.callPluginMethod<{}, string>("get_version", {}).then(r => { if (alive && r.success) setVersion(String(r.result)); });
+        const poll = async () => {
+            const r = await serverApi.callPluginMethod<{}, any[]>("downloads_list", {});
+            if (!alive || !r.success || !Array.isArray(r.result)) return;
+            setDl(r.result.find(d => !d.paused) || r.result[0] || null);
+        };
+        poll();
+        const timer = setInterval(poll, 3000);
+        return () => { alive = false; clearInterval(timer); };
+    }, []);
+    const pct = Math.round(Math.min(100, Math.max(0, dl?.pct || 0)));
+    return (
+        <div className="sk-card" style={{ ...CARD, width: "100%", boxSizing: "border-box", padding: 10, color: "#fff" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 9 }}>
+                <Tile size={38} color={GOLD}><FaSkull /></Tile>
+                <div style={{ minWidth: 0, lineHeight: 1.3 }}>
+                    <div style={{ fontSize: 15, fontWeight: 700 }}>SkullKey</div>
+                    <div style={{ fontSize: 11, color: MUTED }}>{version ? "v" + version : "…"}</div>
+                </div>
+            </div>
+            {dl && (
+                <Press onClick={onDownloads} style={{ padding: "8px 10px", marginBottom: 7, background: "rgba(255,255,255,0.05)" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12, fontWeight: 600 }}>
+                        <span style={{ minWidth: 0 }}>{dl.title}</span><span style={{ flexShrink: 0 }}>{pct} %</span>
+                    </div>
+                    <div style={{ height: 4, borderRadius: 2, marginTop: 6, background: "rgba(255,255,255,0.15)" }}>
+                        <div style={{ width: `${pct}%`, height: "100%", borderRadius: 2, background: ACCENT }} />
+                    </div>
+                </Press>
+            )}
+            <ActionCard color={ACCENT} active onClick={onExpand}><FaExpandAlt size={12} /> {t("view_expanded")}</ActionCard>
+        </div>
     );
 };

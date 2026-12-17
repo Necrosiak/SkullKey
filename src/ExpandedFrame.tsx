@@ -1,6 +1,7 @@
 // Same navigation frame in SkullKey and BoneCast; business components stay shared with QAM.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Focusable, DialogButton } from "decky-frontend-lib";
+import { fill } from "./Components/Styled";
 const Button = DialogButton as any;
 export type ExpandedSection = { id: string; label: string; icon?: ReactNode; color?: string };
 // A marker beside the frame lets us remove only the surrounding Steam dialog
@@ -43,7 +44,7 @@ function Item({ section, active, onClick }: { section: ExpandedSection; active: 
     onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)}
     style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", margin: "3px 0", padding: "10px 12px",
       minWidth: 0, minHeight: 38, borderRadius: 8, color: "#fff", textAlign: "left", fontSize: 14,
-      background: active ? (section.color || "#5865f2") : focused ? "#394452" : "transparent",
+      background: active ? fill(section.color || "#5865f2") : focused ? "#394452" : "transparent",
       boxShadow: focused ? "0 0 0 2px white" : "none" }}>
     {section.icon}<span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{section.label}</span>
   </Button>;

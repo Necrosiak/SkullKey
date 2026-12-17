@@ -1,29 +1,20 @@
 // Settings pages: installed games of every platform, and switching platforms
 // on or off. Both reuse the store plumbing: the store's own GetContent with
 // installed=true, and the game page every tab already opens.
-import { ConfirmModal, DialogButton as SteamButton, Focusable, Navigation, ServerAPI, TextField, ToggleField, showModal } from "decky-frontend-lib";
+import { ConfirmModal, Focusable, Navigation, ServerAPI, showModal } from "decky-frontend-lib";
 import { VFC, useEffect, useState } from "react";
 import { ActionSet, ExecuteArgs, ExecuteGetContentArgs, ContentResult, ContentType, GameDataList } from "../Types/Types";
 import { executeAction } from "../Utils/executeAction";
 import { GameDetailsItem } from "./GameDetailsItem";
 import { pickInstallDrive } from "./DrivePicker";
 import { notify, storeTheme } from "./Styled";
+import { Hint, MUTED, Pill, Section, TextField, Tile, ToggleField } from "./Kit";
+import { FaBell, FaClock, FaGamepad, FaGift, FaImage, FaPlay } from "react-icons/fa";
 import { currentLocale, t, tabLabel } from "../i18n";
 import { formatSize } from "../Utils/units";
 import { configureShortcut } from "../Utils/utils";
 
 // Stores whose games SkullKey can move between drives (Xbox moves itself).
-// Compact pill buttons, same look as the Xbox filters.
-const PILL = { minWidth: 0, width: "auto", height: 28, lineHeight: "28px", padding: "0 16px", borderRadius: 14,
-               fontSize: 12, fontWeight: 600, letterSpacing: ".3px", background: "rgba(255,255,255,0.06)",
-               color: "rgba(255,255,255,0.8)", border: "1px solid rgba(255,255,255,0.12)" };
-// DialogButton drops className, so the focus ring is driven from focus events.
-const DialogButton: VFC<any> = ({ style, ...props }) => {
-    const [focus, setFocus] = useState(false);
-    return <SteamButton {...props} onGamepadFocus={() => setFocus(true)} onGamepadBlur={() => setFocus(false)}
-        style={focus ? { ...style, outline: "2px solid #fff", outlineOffset: 2, filter: "brightness(1.3)" } : style} />;
-};
-
 const MOVABLE = ["GOGActions", "AmazonActions", "EpicActions", "PortsActions", "DisksActions"];
 
 interface Platform { ActionId: string; Title: string; Category: string; enabled: boolean }
@@ -33,17 +24,6 @@ async function storeSetName(serverAPI: ServerAPI): Promise<string | null> {
     const init = await executeAction<ExecuteArgs, ActionSet>(serverAPI, "MainMenu", "SkullKeyInit", { inputData: "" });
     return (init?.Content as ActionSet)?.SetName ?? null;
 }
-
-const Group: VFC<{ title: string; color: string; icon?: any; children?: any }> = ({ title, color, icon: Icon, children }) => (
-    <div style={{ margin: "8px 0", padding: "10px 12px", borderRadius: 6, background: "rgba(255,255,255,0.04)",
-                  borderLeft: `3px solid ${color}` }}>
-        <div style={{ fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".5px", color, marginBottom: 6,
-                      display: "flex", alignItems: "center", gap: 8 }}>
-            {Icon && <Icon size={16} />}{title}
-        </div>
-        {children}
-    </div>
-);
 
 export const InstalledGamesPage: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
     const [groups, setGroups] = useState<Installed[] | null>(null);
@@ -139,37 +119,37 @@ export const InstalledGamesPage: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI })
     if (groups === null) return <div style={{ padding: 12, opacity: 0.7 }}>{t("inst_loading")}</div>;
     if (!groups.length) return <div style={{ padding: 12, opacity: 0.7 }}>{t("inst_none")}</div>;
     return (
-        <div key={listVersion} style={{ padding: "0 8px" }}>
+        <div key={listVersion}>
             {groups.map(({ platform, setName, games }) => {
                 const theme = storeTheme(platform.Title);
                 const canMove = setName === "XboxActions" || MOVABLE.includes(setName);
                 return (
-                    <Group key={platform.ActionId} title={tabLabel(platform.Title)} color={theme.color} icon={theme.icon}>
+                    <Section key={platform.ActionId} title={tabLabel(platform.Title)} color={theme.color} icon={theme.icon}>
                         {games.map(game => (
                             <Focusable key={game.shortname} flow-children="horizontal"
                                 // Up/down keeps the same column (Delete -> Delete) instead of
                                 // landing on the first button of the next row.
                                 navEntryPreferPosition={2}
                                 style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 0" }}>
-                                <span style={{ flex: 1, fontSize: 13 }}>{game.name}</span>
-                                <span style={{ fontSize: 12, opacity: 0.6, minWidth: 64, textAlign: "right" }}>
+                                <span style={{ flex: 1, minWidth: 0, fontSize: 14 }}>{game.name}</span>
+                                <span style={{ fontSize: 12, color: MUTED, minWidth: 64, textAlign: "right" }}>
                                     {sizes[setName + ":" + game.shortname] ? fmtSize(sizes[setName + ":" + game.shortname]) : ""}
                                 </span>
                                 {canMove && (
-                                    <DialogButton style={PILL}
-                                        onClick={() => move(setName, game)}>{t("inst_move")}</DialogButton>
+                                    <Pill
+                                        onClick={() => move(setName, game)}>{t("inst_move")}</Pill>
                                 )}
-                                <DialogButton style={PILL}
+                                <Pill
                                     onClick={() => {
                                         const modal = showModal(<GameDetailsItem serverAPI={serverAPI} shortname={game.shortname}
                                             initActionSet={setName} closeModal={() => { modal.Close(); load(); }} />);
-                                    }}>{t("inst_manage")}</DialogButton>
-                                <DialogButton style={{ ...PILL, color: "#ff8a80", border: "1px solid rgba(255,82,82,0.35)" }}
+                                    }}>{t("inst_manage")}</Pill>
+                                <Pill danger
                                     autoFocus={focusKey === setName + ":" + game.shortname}
-                                    onClick={() => remove(setName, game)}>{t("inst_delete")}</DialogButton>
+                                    onClick={() => remove(setName, game)}>{t("inst_delete")}</Pill>
                             </Focusable>
                         ))}
-                    </Group>
+                    </Section>
                 );
             })}
         </div>
@@ -180,11 +160,8 @@ export const InstalledGamesPage: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI })
 const PlatformLabel: VFC<{ title: string }> = ({ title }) => {
     const { color, icon: Icon } = storeTheme(title);
     return (
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 12 }}>
-            <span style={{ width: 22, display: "inline-flex", justifyContent: "center", color }}>
-                {Icon && <Icon size={20} />}
-            </span>
-            {tabLabel(title)}
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+            <Tile size={28} color={color}>{Icon && <Icon />}</Tile>{tabLabel(title)}
         </span>
     );
 };
@@ -204,17 +181,17 @@ const SgdbKey: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
         if (ok) { setHas(true); setValue(""); }
     };
     return (
-        <Group title={t("sgdb_title")} color="#5b8def">
-            <div style={{ fontSize: 12, opacity: 0.75, margin: "2px 0 8px" }}>{t("sgdb_desc")}</div>
+        <Section title={t("sgdb_title")} color="#7fa6f5" icon={FaImage}>
+            <Hint>{t("sgdb_desc")}</Hint>
             <div style={{ fontSize: 13, marginBottom: 6 }}>{has ? "\u2713 " + t("sgdb_has") : t("sgdb_none")}</div>
             <Focusable flow-children="horizontal" style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <div style={{ flex: 1 }}>
                     <TextField bIsPassword value={value} onChange={(e: any) => setValue(e.target.value)} />
                 </div>
-                <DialogButton style={PILL} onClick={save}>{t("sgdb_save")}</DialogButton>
+                <Pill onClick={save}>{t("sgdb_save")}</Pill>
             </Focusable>
             {msg && <div style={{ fontSize: 12, marginTop: 6, opacity: 0.85 }}>{msg}</div>}
-        </Group>
+        </Section>
     );
 };
 
@@ -229,15 +206,15 @@ export const PlatformsPage: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
         setPlatforms(list => list.map(x => x.ActionId === p.ActionId ? { ...x, enabled } : x));
     };
     return (
-        <div style={{ padding: "0 8px" }}>
-            <div style={{ fontSize: 12, opacity: 0.7, margin: "6px 0" }}>{t("plat_desc")}</div>
+        <div>
+            <div style={{ margin: "0 4px 10px" }}><Hint>{t("plat_desc")}</Hint></div>
             {(["games", "media"] as const).map(cat => (
-                <Group key={cat} title={t(cat === "games" ? "cat_games" : "cat_media")} color={cat === "games" ? "#4caf50" : "#00bcd4"}>
+                <Section key={cat} title={t(cat === "games" ? "cat_games" : "cat_media")} color={cat === "games" ? "#4caf50" : "#00bcd4"} icon={cat === "games" ? FaGamepad : FaPlay}>
                     {platforms.filter(p => p.Category === cat).map(p => (
                         <ToggleField key={p.ActionId} label={<PlatformLabel title={p.Title} />} checked={p.enabled}
                             onChange={(v: boolean) => toggle(p, v)} />
                     ))}
-                </Group>
+                </Section>
             ))}
             <SgdbKey serverAPI={serverAPI} />
         </div>
@@ -266,36 +243,36 @@ export const FreeGamesPage: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
             <span style={{ width: 22, display: "inline-flex", justifyContent: "center", color: storeTheme(o.store).color }}>
                 {(() => { const I = storeTheme(o.store).icon; return I ? <I size={16} /> : null; })()}
             </span>
-            <span style={{ flex: 1, fontSize: 13 }}>
+            <span style={{ flex: 1, minWidth: 0, fontSize: 14 }}>
                 {o.title}
-                <span style={{ opacity: 0.6, marginLeft: 8, fontSize: 11 }}>
+                <span style={{ color: MUTED, marginLeft: 8, fontSize: 12 }}>
                     {label(o.store)}{o.now ? (o.end ? " · " + t("free_until", { date: o.end }) : "") : " · " + t("free_from", { date: o.start })}
                 </span>
             </span>
             {o.now && (
-                <DialogButton style={PILL} onClick={() => { Navigation.CloseSideMenus(); Navigation.NavigateToExternalWeb(o.url); }}>
+                <Pill onClick={() => { Navigation.CloseSideMenus(); Navigation.NavigateToExternalWeb(o.url); }}>
                     {t("free_claim")}
-                </DialogButton>
+                </Pill>
             )}
         </Focusable>
     ));
     const now = offers(true), soon = offers(false);
     return (
-        <div style={{ padding: "0 8px" }}>
-            <div style={{ fontSize: 12, opacity: 0.7, margin: "6px 0" }}>{t("free_desc")}</div>
-            <Group title={t("free_now")} color="#4caf50">
+        <div>
+            <div style={{ margin: "0 4px 10px" }}><Hint>{t("free_desc")}</Hint></div>
+            <Section title={t("free_now")} color="#4caf50" icon={FaGift}>
                 {now.length ? list(now) : <div style={{ fontSize: 13, opacity: 0.7 }}>{t("free_none")}</div>}
                 <Focusable style={{ display: "flex", justifyContent: "flex-end", paddingTop: 6 }}>
-                    <DialogButton style={PILL} onClick={() => load(true)}>{t("free_refresh")}</DialogButton>
+                    <Pill onClick={() => load(true)}>{t("free_refresh")}</Pill>
                 </Focusable>
-            </Group>
-            {!!soon.length && <Group title={t("free_soon")} color="#ff9800">{list(soon)}</Group>}
-            <Group title={t("free_notify_for")} color="#00bcd4">
+            </Section>
+            {!!soon.length && <Section title={t("free_soon")} color="#ff9800" icon={FaClock}>{list(soon)}</Section>}
+            <Section title={t("free_notify_for")} color="#00bcd4" icon={FaBell}>
                 {data.stores.map(s => (
                     <ToggleField key={s.key} label={<PlatformLabel title={s.label} />}
                         checked={data.enabled.includes(s.key)} onChange={(v: boolean) => toggle(s.key, v)} />
                 ))}
-            </Group>
+            </Section>
         </div>
     );
 };

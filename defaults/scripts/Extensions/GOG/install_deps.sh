@@ -5,7 +5,7 @@
 # The upstream zipapp contains the same code and stable-ABI extension, avoiding
 # compiler, Python headers and virtualenv compatibility entirely.
 VENV="${HOME}/.local/share/skullkey-gogdl"
-GOGDL_VERSION="1.4.0"
+GOGDL_VERSION="1.4.1"
 
 function uninstall() {
     echo "Removing gogdl venv"
@@ -18,11 +18,11 @@ function install() {
     case "${arch}" in
         x86_64|amd64)
             asset="gogdl_linux_x86_64"
-            checksum="2aa2b59c83d3bfbe7b60ead91c6297b263b5d1e6c233a04b7409bafe26738f02"
+            checksum="685d550ee0ccc509e368da375822a44226206ffe39c5ed1bb8967014aab3dd2c"
             ;;
         aarch64|arm64)
             asset="gogdl_linux_arm64"
-            checksum="3df71cb07603b5d17fd914c96d17e4b381fad5a5705dc7dd3e3ff7a3856c6cc3"
+            checksum="3c7cb0ebda58b1cd13797f422cfe5dcc058df72f5a0d5160ed6c9f9862758428"
             ;;
         *)
             echo "ERROR: unsupported architecture for gogdl: ${arch}"

@@ -1032,6 +1032,318 @@ PORTS = [
          asset='PGR4-Recomp-v[\\d.]+\\.zip$', exe='pgr4_recompiled.exe',
          logo='', color='#4a4a4a',
          needs=('pick', 'Project Gotham Racing 4', 'Xbox 360 — your own disc')),
+    # Native Linux launchers from the authors' releases. SkullKey installs
+    # only the port/tools; upstream imports the player's own game afterwards.
+    dict(shortname='hotd3recomp', title='The House of the Dead III Recompiled',
+         repo='Kerubu/hotd3-recomp', kind='archive',
+         asset=r'^HouseOfTheDead3-recomp-v[\d.]+-linux-x86_64\.tar\.gz$',
+         exe='HouseOfTheDead3-recomp.sh', logo='', color='#8a2929',
+         needs=('pick', 'The House of the Dead III',
+                'Sega Chihiro GDX-0001 — hotd3.zip + gdx-0001.chd, or your netboot .bin')),
+    dict(shortname='infamous2port', title='inFAMOUS 2 PC Port',
+         repo='SamiEnazi/infamous2-port', kind='archive',
+         asset=r'^inFAMOUS2-port-v[\d.]+-Linux-x64\.zip$',
+         exe='Play inFAMOUS 2', logo='', color='#d9ad32',
+         needs=('pick', 'inFAMOUS 2',
+                'PS3 disc (BCUS98125 / BCES01143 / BCES01229), or PSN (NPUA80638 / NPEA00318) + your .rap')),
+    # December 2026: reviewed Linux launchers; game data is supplied by the player.
+    dict(shortname='conkerbfdreloaded',
+         title="Conker BFD Reloaded (Conker's Bad Fur Day)",
+         repo='DahSidiAbdallah/ConkerBFDReloaded',
+         kind='archive',
+         asset='^ConkerBFDReloaded\\-v[^/]+\\-Linux\\.tar\\.gz$',
+         exe='ConkerBFDReloaded',
+         logo='https://recomplauncher.com/media/pc-conkerbfdreloaded-cover-daf30b0c.jpg',
+         color='#4c6280',
+         needs=('pick', "Conker's Bad Fur Day", 'N64 USA — .z64; French patch optional'),
+         cwd='exe'),
+    dict(shortname='wwe2k14recomp',
+         title='WWE 2K14 Recomp',
+         repo='PromethenDev/wwe2k14-recomp',
+         kind='archive',
+         asset='^Linux\\-WWE2K14\\-Recomp\\-v[^/]+\\-x64\\.zip$',
+         exe='wwe2k14-launcher',
+         logo='https://recomplauncher.com/media/pc-wwe2k14-recomp-cover-733632d5.jpg',
+         color='#4c6280',
+         needs=('pick', 'WWE 2K14', 'Xbox 360 — disc files or .iso + title update 1.0.3 (default.xexp + data)'),
+         cwd='exe'),
+    dict(shortname='defjamffnyrecomp',
+         title='Def Jam FFNY Recomp (Def Jam: Fight for NY)',
+         repo='vyanhursky/DefJamFFNY-recomp',
+         kind='appimage',
+         asset='^DefJamRecompiled\\-[^/]+\\-linux\\-x86_64\\.AppImage$',
+         exe='',
+         logo='https://recomplauncher.com/media/pc-defjamffny-recomp-cover-bf19a736.jpg',
+         color='#4c6280',
+         needs=('pick', 'Def Jam: Fight for NY', 'Xbox USA — .iso or extracted dump; not PS2/GameCube'),
+         cwd='exe'),
+    dict(shortname='fifastreetpcport',
+         title='ReStreet (FIFA Street)',
+         repo='samuelit0davila/fifa-street-pc-port',
+         kind='archive',
+         asset='^ReStreet\\-Linux\\-launcher\\.tar\\.gz$',
+         exe='restreet-launcher',
+         logo='https://recomplauncher.com/media/pc-fifa-street-pc-port-cover-3cb18e15.jpg',
+         color='#4c6280',
+         needs=('pick', 'FIFA Street', 'Xbox 360 — your FIFA Street disc image'),
+         cwd='exe'),
+    dict(shortname='dod3recomp',
+         title='Drakengard 3 Recompiled',
+         repo='soyjxck/dod3-recomp',
+         kind='archive',
+         asset='^dod3\\-recomp\\-v[^/]+\\-linux\\-x86_64\\.tar\\.gz$',
+         exe='dod3',
+         logo='https://recomplauncher.com/media/pc-dod3-recomp-cover-c90c9784.jpg',
+         color='#4c6280',
+         needs=('pick', 'Drakengard 3', 'PS3 USA BLUS31197 / US PSN + update 1.01; personal license for PSN'),
+         cwd='exe'),
+    dict(shortname='pilotwings64recomp',
+         title='Pilotwings 64 Recomp',
+         repo='danielgomesvieira2000/pilotwings-64-recomp',
+         kind='archive',
+         asset='^Pilotwings64Recomp\\-[^/]+\\-linux\\-x86_64\\.tar\\.gz$',
+         exe='Pilotwings64Recomp.sh',
+         logo='https://recomplauncher.com/media/pc-pilotwings-64-recomp-cover-941ebead.jpg',
+         color='#4c6280',
+         needs=('pick', 'Pilotwings 64', 'N64 USA — .z64 / .n64 / .v64'),
+         cwd='exe'),
+    dict(shortname='iss2000recomp',
+         title='ISS 2000 Widescreen (International Superstar Soccer 2000)',
+         repo='Mabec-games/iss2000-recomp',
+         kind='appimage',
+         asset='^Mabecs_ISS2000_Widescreen\\-x86_64\\.AppImage$',
+         exe='',
+         logo='https://recomplauncher.com/media/pc-iss2000-recomp-cover-26403726.jpg',
+         color='#4c6280',
+         needs=('pick', 'International Superstar Soccer 2000', 'N64 USA Rev 1 or Europe En/De / Fr/It — .z64 / .n64 / .v64'),
+         cwd='exe'),
+    dict(shortname='skate3recomp',
+         title='Skate 3 Recomp',
+         repo='mchughalex/skate3recomp',
+         kind='archive',
+         asset='^Skate3Recomp\\-Linux\\.zip$',
+         exe='skate3',
+         logo='https://recomplauncher.com/media/pc-skate3recomp-cover-d2d6710a.jpg',
+         color='#4c6280',
+         needs=('pick', 'Skate 3', 'Xbox 360 — your .iso; personal DLC optional'),
+         cwd='exe'),
+    dict(shortname='zeldawwhdrecomp',
+         title='Wind Waker HD Recomp (The Legend of Zelda: The Wind Waker HD)',
+         repo='ZeldaWWHDRecomp/ZeldaWWHDRecomp',
+         kind='appimage',
+         asset='^WindWakerHD\\-v[^/]+\\-linux\\-x86_64\\.AppImage$',
+         exe='',
+         logo='https://recomplauncher.com/media/pc-zeldawwhdrecomp-cover-50fd118a.jpg',
+         color='#4c6280',
+         needs=('pick', 'The Legend of Zelda: The Wind Waker HD', 'Wii U USA/EUR/JPN version 0 — WUA, code/content/meta, or WUD/WUX + personal keys'),
+         cwd='exe'),
+    dict(shortname='yakumo',
+         title='Yakumo (Monster Hunter Portable 3rd HD)',
+         repo='TeamGDB/Yakumo',
+         kind='archive',
+         asset='^yakumo\\-[^/]+\\-linux\\-x86_64\\.tar\\.gz$',
+         exe='yakumo',
+         logo='https://recomplauncher.com/media/pc-yakumo-cover-25365c81.jpg',
+         color='#4c6280',
+         needs=('pick', 'Monster Hunter Portable 3rd', 'Monster Hunter Portable 3rd HD Ver. PS3 NPJB-40001 — not the PSP ISO'),
+         cwd='exe'),
+    dict(shortname='dinorecomp',
+         title='Dinosaur Planet Recomp',
+         repo='DinosaurPlanetRecomp/dino-recomp',
+         kind='appimage',
+         asset='^DinosaurPlanetRecompiled\\-v[^/]+\\-Linux\\-x64\\.AppImage$',
+         exe='',
+         logo='https://recomplauncher.com/media/pc-dino-recomp-cover-15f5eff8.jpg',
+         color='#4c6280',
+         needs=('pick', 'Dinosaur Planet', 'N64 December 2000 prototype — unmodified .z64; no patched ROM'),
+         cwd='exe'),
+    dict(shortname='gdiffuser',
+         title='G-Diffuser (F-Zero X)',
+         repo='Zorkats/G-Diffuser',
+         kind='archive',
+         asset='^G\\-Diffuser-v[^/]+\\-linux\\-x64\\.tar\\.gz$',
+         exe='G-Diffuser',
+         logo='https://recomplauncher.com/media/pc-g-diffuser-cover-cad6f8da.jpg',
+         color='#4c6280',
+         needs=('pick', 'F-Zero X', 'F-Zero X USA rev0 .z64 + Expansion Kit 64DD disk + personal 64DD IPL'),
+         cwd='exe'),
+    dict(shortname='eternalsonatareprise',
+         title='Eternal Sonata: Reprise',
+         repo='birabittoh/EternalSonataReprise',
+         kind='archive',
+         asset='^eternalsonata\\-v[^/]+\\-linux\\-amd64\\.tar\\.gz$',
+         exe='eternalsonata',
+         logo='https://recomplauncher.com/media/pc-eternalsonatareprise-cover-dcdcc97a.jpg',
+         color='#4c6280',
+         needs=('files', 'Eternal Sonata', 'Your Xbox 360 or PS3 game, prepared with upstream --prepare-content into assets/recomplauncher'),
+         cwd='exe',
+         data_at_exe=True,
+         data_subdir='assets/recomplauncher',
+         args='--game_version=assets/recomplauncher'),
+    dict(shortname='cvlodrecomp',
+         title='CVLoD Recomp (Castlevania: Legacy of Darkness) — WIP',
+         repo='fliperama86/cvlod_recomp',
+         kind='archive',
+         asset='^LodRecomp\\-v[^/]+\\-linux\\-x64\\.tar\\.gz$',
+         exe='LodRecomp',
+         logo='https://recomplauncher.com/media/pc-cvlod-recomp-cover-63e662bd.jpg',
+         color='#4c6280',
+         needs=('named', 'Castlevania: Legacy of Darkness', 'N64 USA — stock, unmodified ROM', 'rom.z64'),
+         cwd='exe',
+         data_at_exe=True,
+         data_subdir=''),
+    dict(shortname='jetsetradiofutureunleashed',
+         title='JSRF Unleashed (Jet Set Radio Future)',
+         repo='JuMatt/JetSetRadioFuture-Unleashed',
+         kind='archive',
+         asset='^JSRF\\-Unleashed\\-linux\\-x86_64\\.tar\\.gz$',
+         exe='jsrf-unleashed',
+         logo='https://recomplauncher.com/media/pc-jetsetradiofuture-unleashed-cover-48e5dbcd.jpg',
+         color='#4c6280',
+         needs=('pick', 'Jet Set Radio Future', 'Xbox USA standalone — .iso / default.xbe + Media; not Sega GT combo, PAL or Japan'),
+         cwd='exe'),
+    dict(shortname='openshao',
+         title='OpenShao (Mortal Kombat: Shaolin Monks)',
+         repo='OAleex/OpenShao',
+         kind='archive',
+         asset='^OpenShao\\-[^/]+\\-Linux\\-x64\\.tar\\.gz$',
+         exe='OpenShao',
+         logo='https://recomplauncher.com/media/pc-openshao-cover-d56f47bf.jpg',
+         color='#4c6280',
+         needs=('pick', 'Mortal Kombat: Shaolin Monks', 'Xbox USA/Europe — your original dump; not the PS2 release'),
+         cwd='exe'),
+    dict(shortname='dkrr',
+         title='DKR-R (Diddy Kong Racing)',
+         repo='ThatGuyMcd/DKR-R',
+         kind='appimage',
+         asset='^DKR\\-R\\-Version1\\.0\\.18\\-Linux\\-x86_64\\.AppImage$',
+         exe='',
+         logo='https://recomplauncher.com/media/pc-dkr-r-cover-530bdcc3.jpg',
+         color='#4c6280',
+         needs=('pick', 'Diddy Kong Racing', 'N64 USA v1.0 / Rev A (v1.1); Japan v1.0 offline only — original ROM'),
+         cwd='exe'),
+    dict(shortname='megamanx4recomp',
+         title='Mega Man X4 Recomp',
+         repo='mstan/MegaManX4Recomp',
+         kind='appimage',
+         asset='^MegaManX4Recomp\\-v[^/]+\\-linux\\-x86_64\\.AppImage$',
+         exe='',
+         logo='https://recomplauncher.com/media/pc-megamanx4recomp-cover-ccb3115d.jpg',
+         color='#4c6280',
+         needs=('pick', 'Mega Man X4', 'PS1 USA SLUS-00561 — original .cue + .bin; choose .cue'),
+         cwd='exe'),
+    dict(shortname='megamanx5recomp',
+         title='Mega Man X5 Recomp',
+         repo='mstan/MegaManX5Recomp',
+         kind='appimage',
+         asset='^MegaManX5Recomp\\-v[^/]+\\-linux\\-x86_64\\.AppImage$',
+         exe='',
+         logo='https://recomplauncher.com/media/pc-megamanx5recomp-cover-88316afa.jpg',
+         color='#4c6280',
+         needs=('pick', 'Mega Man X5', 'PS1 USA SLUS-01334 — .cue + .bin; choose .cue'),
+         cwd='exe'),
+    dict(shortname='downhillrevived',
+         title='Downhill Revived (Downhill Domination)',
+         repo='skuza-oss/downhill-revived',
+         kind='appimage',
+         asset='^DownhillRevived\\-[^/]+\\-linux\\-experimental\\.AppImage$',
+         exe='',
+         logo='https://recomplauncher.com/media/pc-downhill-revived-cover-46385a67.jpg',
+         color='#4c6280',
+         needs=('pick', 'Downhill Domination', 'PS2 USA SCUS-97177 — unmodified .iso; keep the image in place'),
+         cwd='exe'),
+    dict(shortname='shadowofthecolossuspc',
+         title='Shadow of the Colossus PC (PS4)',
+         repo='AjncSystem/ShadowOfTheColossus-PC',
+         kind='appimage',
+         asset='^SotC\\-PC\\-linux\\-x86_64\\.AppImage$',
+         exe='',
+         logo='https://recomplauncher.com/media/pc-shadowofthecolossus-pc-cover-c3abd29f.jpg',
+         color='#4c6280',
+         needs=('pick', 'Shadow of the Colossus', 'PS4 CUSA08809 EU1.01 / CUSA08034 US1.00 — own eboot.bin dump; not PS2'),
+         cwd='exe'),
+    dict(shortname='nsmbwiimultiplayerrecompilation',
+         title='NSMB Wii Recompiled (New Super Mario Bros. Wii)',
+         repo='WitherBlitz/NSMB-Wii-Recompilation',
+         kind='archive',
+         asset='^NSMBW\\-[^/]+\\-linux\\-x86_64\\.tar\\.gz$',
+         exe='NSMBW',
+         logo='https://recomplauncher.com/media/pc-nsmb-wii-multiplayer-recompilation-cover-a71c4535.jpg',
+         color='#4c6280',
+         needs=('pick', 'New Super Mario Bros. Wii', 'Wii USA SMNE01 revision 1 — .iso / .wbfs or extracted files + sys'),
+         cwd='exe'),
+    dict(shortname='nsmburecomp',
+         title='NSMBU Recomp (New Super Mario Bros. U)',
+         repo='nsmbu-recomp/nsmbu-recomp',
+         kind='appimage',
+         asset='^NSMBU\\-v[^/]+\\-linux\\-x86_64\\.AppImage$',
+         exe='',
+         logo='https://recomplauncher.com/media/pc-nsmbu-recomp-cover-aba34541.jpg',
+         color='#4c6280',
+         needs=('pick', 'New Super Mario Bros. U', 'Wii U USA/Europe — WUA / extracted dump / WUD/WUX + personal keys; update 1.3.0 for full support'),
+         cwd='exe'),
+    dict(shortname='dragonscrownpropc',
+         title="Dragon's Crown Pro PC",
+         repo='saulob/dragons-crown-pro-pc',
+         kind='appimage',
+         asset='^DragonsCrownProPC\\-v[^/]+\\-x86_64\\.AppImage$',
+         exe='',
+         logo='https://recomplauncher.com/media/pc-dragons-crown-pro-pc-cover-1517bb8e.jpg',
+         color='#4c6280',
+         needs=('pick', "Dragon's Crown Pro", 'PS4 CUSA10454 US1.00/1.01, CUSA07001 JP1.00/1.02/1.03, CUSA10209 Asia1.00/1.02 or CUSA10487 EU1.03'),
+         cwd='exe'),
+    dict(shortname='wariolandshakeitnativepc',
+         title='Shake It! Native PC (Wario Land: Shake It!)',
+         repo='santiagovalencia109/Wario-Land-Shake-It-Native-PC',
+         kind='archive',
+         asset='^WarioRecomp\\-[^/]+\\-linux\\.tar\\.gz$',
+         exe='WarioLauncher',
+         logo='https://recomplauncher.com/media/pc-wario-land-shake-it-native-pc-cover-e03744f9.jpg',
+         color='#4c6280',
+         needs=('pick', 'Wario Land: Shake It!', 'Wii USA RWLE01 — original .iso / .wbfs / .ciso / .rvz or extracted sys + files'),
+         cwd='exe'),
+    dict(shortname='gearsofwar2pcport',
+         title='Gears of War 2 PC Port',
+         repo='santiquiroz/gears-of-war-2-pc-port',
+         kind='archive',
+         asset='^gow2\\-recomp\\-[^/]+\\-linux\\-x86_64\\.tar\\.gz$',
+         exe='gow2.sh',
+         logo='https://recomplauncher.com/media/pc-gears-of-war-2-pc-port-cover-4fa1cc08.jpg',
+         color='#4c6280',
+         needs=('files', 'Gears of War 2', 'Xbox 360 USA — extracted default.xex and all game data beside gow2.sh'),
+         cwd='exe',
+         data_at_exe=True,
+         data_subdir=''),
+    dict(shortname='streetballrevival',
+         title='Streetball Revival (NBA Street Vol. 2)',
+         repo='luckvj/streetball-revival',
+         kind='archive',
+         asset='^streetball\\-revival\\-v[^/]+\\-linux\\.zip$',
+         exe='StreetballRevival',
+         logo='https://recomplauncher.com/media/pc-streetball-revival-cover-a58940e6.jpg',
+         color='#4c6280',
+         needs=('pick', 'NBA Street Vol. 2', 'NBA Street Vol. 2 — PS2 USA SLUS-20651 .iso'),
+         cwd='exe'),
+    dict(shortname='ssx3recomp2',
+         title='SSX3-Recomp (SSX 3)',
+         repo='bertibertig/SSX3-Recomp',
+         kind='archive',
+         asset='^SSX3\\-Recomp\\-v[^/]+\\-linux\\-x86_64\\.tar\\.gz$',
+         exe='run.sh',
+         logo='https://recomplauncher.com/media/pc-ssx3-recomp-2-cover-35ac5a35.jpg',
+         color='#4c6280',
+         needs=('pick', 'SSX 3', 'Xbox PAL/EU title ID 4541003C, build 2003-09-19 — .iso / .xiso / extracted dump'),
+         cwd='exe'),
+    dict(shortname='super3d',
+         title="Super3D (Super Mario 3D World + Bowser's Fury)",
+         repo='vfjoo888/Super3D',
+         kind='appimage',
+         asset='^Super3D\\-v[^/]+\\-Linux\\-x64\\.AppImage$',
+         exe='',
+         logo='https://recomplauncher.com/media/pc-super3d-cover-f1fa4cb1.jpg',
+         color='#4c6280',
+         needs=('pick', "Super Mario 3D World + Bowser's Fury", 'Switch Super Mario 3D World + Bowser’s Fury v1.0.0 / v1.2.2 — personal ExeFS + RomFS'),
+         cwd='exe'),
 ]
 
 APPS = {p["shortname"]: p for p in PORTS}
@@ -1238,6 +1550,12 @@ def find_exe(port):
     then the biggest AppImage, then the biggest ELF (excluding .so)."""
     root = port_dir(port)
     hint = (port.get("exe") or "").lower()
+    # Prefer the named top-level launcher to an internal ELF with a similar
+    # name (e.g. yakumo sets the stack size before starting the game).
+    if port.get("exe"):
+        direct = Path(root) / port["exe"]
+        if direct.is_file():
+            return direct
     appimages, elfs = [], []
     from fnmatch import fnmatch
     for p in Path(root).rglob("*"):
@@ -1280,11 +1598,27 @@ def write_launch_script(port, exe):
         path.write_text("#!/usr/bin/env bash\n"
                         f'exec flatpak run {port["appid"]}{args} "$@"\n')
     else:
+        # Some archives contain a top-level release folder. Their launchers
+        # expect bundled libraries and resources beside the executable.
+        cwd = Path(exe).parent if port.get("cwd") == "exe" else port_dir(port)
+        from shlex import quote
         path.write_text("#!/usr/bin/env bash\n"
-                        f'cd "{port_dir(port)}"\n'
-                        f'exec "{exe}"{args} "$@"\n')
+                        f'cd {quote(str(cwd))} || exit $?\n'
+                        f'exec {quote(str(exe))}{args} "$@"\n')
     os.chmod(path, 0o755)
     return path
+
+
+def game_data_dir(port):
+    """Display the actual copy destination for release folders nested in an archive."""
+    if port.get("datadir"):
+        return Path(port["datadir"])
+    root = port_dir(port)
+    if port.get("data_at_exe"):
+        exe = find_exe(port)
+        if exe:
+            root = exe.parent
+    return Path(root) / port.get("data_subdir", "")
 
 
 def _flatpak_install_bundle(bundle):
@@ -1571,6 +1905,12 @@ def _cover_url(port):
     return _art_map().get(port["shortname"], {}).get("grid") or port.get("logo") or ""
 
 
+# Projets retirés par leurs auteurs ou bloqués (vérifié le 17/12/2026) : plus rien
+# à télécharger. Ils quittent le catalogue mais restent visibles et jouables pour
+# qui les a déjà installés. Pas de copie tierce à la place du dépôt officiel.
+GONE = {"ng2recomp", "metroidprimeport", "smspcport", "ragieracer", "thedarkness"}
+
+
 def action_getgames(cat="ports", filter_str="", installed="false"):
     state = load_state()
     games = []
@@ -1579,6 +1919,8 @@ def action_getgames(cat="ports", filter_str="", installed="false"):
             continue
         st = state["apps"].get(port["shortname"], {})
         if installed.lower() == "true" and not st.get("steamClientID"):
+            continue
+        if port["shortname"] in GONE and not (st.get("installed") or st.get("steamClientID")):
             continue
         games.append({
             "ID": i,
@@ -1604,7 +1946,7 @@ def action_getgamedetails(shortname):
     if needs:
         desc += f"<br><br>{needs}"
         if port["needs"][0] not in ("pick", "free"):
-            desc += f"<br>{howto_line(port.get('datadir') or str(port_dir(port)))}"
+            desc += f"<br>{howto_line(str(game_data_dir(port)))}"
     update_tag = ""
     if st.get("installed") and st.get("tag"):
         try:

@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.22.0 — 2026-12-17
+
+### New look
+
+- **SkullKey now has the same design as BoneCast and Steamcord.** The Quick Access menu, settings, installed games, platforms, free games, dependencies, downloads, store sign-in and Xbox filters use rounded cards with a coloured icon per store.
+- The menu shows the current download with its progress, and has a shortcut to the Downloads page.
+- Coloured buttons are dark enough for their white text to stay readable, and Steam's high contrast and reduced motion settings are followed.
+
+### Store engines
+
+- **Epic: Legendary 0.21.1.** Existing installs never received newer versions, and the first Bazzite setups were stuck on an old Flatpak (0.20.37) that Flathub no longer carries. SkullKey now updates Legendary by itself after the update, and keeps using the old one until the new one is ready. Your Epic sign-in and installed games use the same folder as before.
+- **GOG: gogdl 1.4.1**, which fixes hangs and damaged installs when a patch fails or a download is cancelled.
+
+### Classics Reborn
+
+- **31 more ports and launchers**: Conker, Skate 3, Wind Waker HD, Def Jam: Fight for NY, Yakumo, Diddy Kong Racing, Jet Set Radio Future, Drakengard 3, SSX 3, Mega Man X4 and X5, Shadow of the Colossus (PS4), inFAMOUS 2, The House of the Dead III and others. The [complete list](docs/PORTS-DECEMBER-2026.md) says which original game files each one needs. Descriptions and instructions are in all nine languages.
+- **Five projects left the catalogue** because their official download is gone or blocked: Ninja's Dawn, Metroid Prime (PC port), Super Mario Sunshine (PC port), Rage Racer (PC port) and The Darkness Recomp. If you already installed one, it stays in your list and keeps working.
+- Ports that need it now start from their own release folder, so they find their bundled libraries.
+
+Validation: on a BC-250 in Game Mode with Decky 4.0.0, the menu, settings pages, Xbox library, a game page, the expanded view and controller navigation were checked, and the automated tests pass. gogdl 1.4.1 and Legendary 0.21.1 were installed and started there, but no game was installed with them. The download progress in the menu was not seen with a real download. All 31 new ports have a working official download; none was played.
+
+**Full changelog:** [v1.21.12...v1.22.0](https://github.com/Necrosiak/SkullKey/compare/v1.21.12...v1.22.0)
+
 ## 1.21.12 — 2026-12-17
 
 ### Fixes

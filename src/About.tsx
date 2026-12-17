@@ -1,37 +1,23 @@
 // Settings & About page — fully rewritten for this fork (no upstream content).
 // One sidebar: Settings / Dependencies / Logs / About (+ Developer). All
 // user-facing text goes through i18n (t()).
-import { ConfirmModal, DialogBody, DialogControlsSection, Focusable, Navigation, ServerAPI, SidebarNavigation, TextField, ToggleField, showModal } from "decky-frontend-lib";
+import { ConfirmModal, DialogBody, DialogControlsSection, Focusable, Navigation, ServerAPI, SidebarNavigation, showModal } from "decky-frontend-lib";
 import { VFC, useEffect, useRef, useState } from "react";
 import { HiOutlineQrCode } from "react-icons/hi2";
 import { SiEpicgames, SiGithub, SiGogdotcom } from "react-icons/si";
-import { FaAmazon, FaDownload, FaFlask, FaShieldAlt, FaSyncAlt, FaTrashAlt } from "react-icons/fa";
+import { FaAmazon, FaCode, FaCube, FaDownload, FaFlask, FaHeart, FaInfoCircle, FaShieldAlt, FaSlidersH, FaSyncAlt, FaTools, FaTrashAlt } from "react-icons/fa";
 import { showQrModal } from "./MainMenu";
 import Logger from "./Utils/logger";
 import { LogViewer } from "./LogViewer";
 import { ScrollableWindowRelative } from './ScrollableWindow';
 import { Developer } from "./Developer";
-import { ActionCard, ACCENT } from "./Components/Styled";
+import { ActionCard } from "./Components/Styled";
+import { FIELD, Hint, Kit, KitCss, Section, TextField, ToggleField } from "./Components/Kit";
 import { t } from "./i18n";
 import { FreeGamesPage, InstalledGamesPage, PlatformsPage } from "./Components/SettingsPages";
 import { menuEntryEnabled, setMenuEntryEnabled } from "./menuEntry";
 
 const GITHUB_URL = "https://github.com/Necrosiak/SkullKey";
-
-// Titled box with a colored left border — same language as the login cards.
-const Section: VFC<{ title: string; color?: string; children?: any }> = ({ title, color, children }) => (
-    <div style={{
-        margin: "8px 0", padding: "10px 12px", borderRadius: 6,
-        background: "rgba(255,255,255,0.04)",
-        borderLeft: `3px solid ${color || ACCENT}`,
-    }}>
-        <div style={{
-            fontSize: 13, fontWeight: 700, textTransform: "uppercase",
-            letterSpacing: ".5px", color: color || ACCENT, marginBottom: 6,
-        }}>{title}</div>
-        {children}
-    </div>
-);
 
 const StoreLine: VFC<{ icon: any; color: string; name: string; engine: string }> = ({ icon: Icon, color, name, engine }) => (
     <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 0", fontSize: 13 }}>
@@ -136,10 +122,8 @@ const UpdateSection: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
     };
 
     return (
-        <Section title={t("sec_updates")} color="#4caf50">
-            <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 8 }}>
-                {t("current_version")} : <b>v{version}</b>
-            </div>
+        <Section title={t("sec_updates")} color="#4caf50" icon={FaDownload}>
+            <Hint>{t("current_version")} : <b>v{version}</b></Hint>
             <ActionCard
                 color="#4caf50"
                 active={!!updUrl}
@@ -198,7 +182,7 @@ const PrefixLocation: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
                 <TextField
                     label={t("prefix_folder")}
                     value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
+                    onChange={(e: any) => setDraft(e.target.value)}
                     onBlur={() => { const v = draft.trim(); if (v && v !== root) save(v); }}
                 />
             )}
@@ -213,8 +197,8 @@ const SettingsTab: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
     const [menuEntry, setMenuEntry] = useState(menuEntryEnabled);
 
     return (
-        <div style={{ padding: "0 8px" }}>
-            <Section title={t("sec_general")}>
+        <div>
+            <Section title={t("sec_general")} icon={FaSlidersH}>
                 <ToggleField
                     label={t("quick_menu")}
                     description={t("quick_menu_desc")}
@@ -230,7 +214,7 @@ const SettingsTab: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
                 <PrefixLocation serverAPI={serverAPI} />
             </Section>
             <UpdateSection serverAPI={serverAPI} />
-            <Section title={t("sec_advanced")} color="#ff9800">
+            <Section title={t("sec_advanced")} color="#ff9800" icon={FaTools}>
                 <ToggleField
                     label={t("ui_logging")}
                     description={t("ui_logging_desc")}
@@ -291,8 +275,8 @@ const ProtonSection: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
         : st.status === "extracting" ? t("proton_extracting") : "";
 
     return (
-        <Section title={t("sec_proton")} color="#9b59b6">
-            <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 8 }}>{t("proton_valve_desc")}</div>
+        <Section title={t("sec_proton")} color="#b57bd0" icon={FaCube}>
+            <Hint>{t("proton_valve_desc")}</Hint>
             <Focusable style={{ display: "flex", gap: 6, flexWrap: "wrap" }} flow-children="row">
                 {valveApps().map((a: any) => (
                     <div key={a.appid} style={{ flex: "1 1 45%" }}>
@@ -305,7 +289,7 @@ const ProtonSection: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
                     </div>
                 ))}
             </Focusable>
-            <div style={{ fontSize: 12, opacity: 0.7, margin: "12px 0 8px" }}>{t("proton_community_desc")}</div>
+            <Hint>{t("proton_community_desc")}</Hint>
             {list === null ? <div style={{ fontSize: 12, opacity: 0.6 }}>…</div> : (
                 <Focusable style={{ display: "flex", flexDirection: "column", gap: 6 }} flow-children="column">
                     {list.map((p: any) => (
@@ -385,11 +369,9 @@ const DependenciesTab: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
     };
 
     return (
-        <div style={{ padding: "0 8px" }}>
-            <Section title={t("sec_deps")} color="#4caf50">
-                <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 8 }}>
-                    {t("deps_desc")}
-                </div>
+        <div>
+            <Section title={t("sec_deps")} color="#4caf50" icon={FaDownload}>
+                <Hint>{t("deps_desc")}</Hint>
                 <Focusable style={{ display: "flex", gap: 6 }} flow-children="row">
                     <div style={{ flex: 1 }}>
                         <ActionCard color="#4caf50" disabled={isInstalling} onClick={() => sendAction("install_dependencies")}>
@@ -423,18 +405,15 @@ const DependenciesTab: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
                         readOnly
                         style={{
                             width: "100%", height: 180, marginTop: 10, boxSizing: "border-box",
-                            background: "#0d0d0d", color: "#9ccc65", border: "1px solid rgba(255,255,255,0.1)",
-                            borderRadius: 6, fontFamily: "monospace", fontSize: 11, padding: 8,
+                            ...FIELD, color: "#b5dd86", fontFamily: "monospace", fontSize: 11, padding: 8,
                         }}
                         value={output}
                     />
                 )}
             </Section>
             <ProtonSection serverAPI={serverAPI} />
-            <Section title={t("sec_anticheat")} color="#ff9800">
-                <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 8 }}>
-                    {t("anticheat_desc")}
-                </div>
+            <Section title={t("sec_anticheat")} color="#ff9800" icon={FaShieldAlt}>
+                <Hint>{t("anticheat_desc")}</Hint>
                 <Focusable style={{ display: "flex", gap: 6 }} flow-children="row">
                     <div style={{ flex: 1 }}>
                         <ActionCard color="#ff9800" disabled={isRuntimeInstalled("Proton EasyAntiCheat Runtime")} onClick={() => {
@@ -459,9 +438,10 @@ const DependenciesTab: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
 };
 
 const AboutTab: VFC = () => (
-    <div style={{ padding: "0 8px", height: "100%", display: "flex" }}>
+    <div className="sk-ui sk-wide" style={{ height: "100%", display: "flex" }}>
+        <KitCss />
         <ScrollableWindowRelative>
-            <Section title={t("sec_plugin")}>
+            <Section title={t("sec_plugin")} icon={FaInfoCircle}>
                 <div style={{ fontSize: 13, lineHeight: 1.5 }} dangerouslySetInnerHTML={{ __html: t("about_desc") }} />
                 <div style={{ marginTop: 10 }}>
                     <StoreLine icon={SiEpicgames} color="#26bbff" name="Epic Games" engine="Legendary" />
@@ -469,7 +449,7 @@ const AboutTab: VFC = () => (
                     <StoreLine icon={FaAmazon} color="#ff9900" name="Amazon Games" engine="nile" />
                 </div>
             </Section>
-            <Section title={t("sec_project")} color="#67a3ff">
+            <Section title={t("sec_project")} color="#67a3ff" icon={FaCode}>
                 <Focusable style={{ display: "flex", gap: 6, alignItems: "center" }} flow-children="row">
                     <div style={{ flex: 1 }}>
                         <ActionCard color="#67a3ff" center={false} onClick={() => Navigation.NavigateToExternalWeb(GITHUB_URL)}>
@@ -484,7 +464,7 @@ const AboutTab: VFC = () => (
                     </div>
                 </Focusable>
             </Section>
-            <Section title={t("sec_credits")} color="#a24bfa">
+            <Section title={t("sec_credits")} color="#c08bff" icon={FaHeart}>
                 <div style={{ fontSize: 12, lineHeight: 1.6, opacity: 0.85 }}>
                     <span dangerouslySetInnerHTML={{ __html: t("credits_base") }} />
                     <br />
@@ -516,23 +496,23 @@ export function aboutPages(serverAPI: ServerAPI, isDeveloperMode: boolean) {
     return [
                     {
                         title: t("tab_settings"),
-                        content: <SettingsTab serverAPI={serverAPI} />
+                        content: <Kit wide><SettingsTab serverAPI={serverAPI} /></Kit>
                     },
                     {
                         title: t("tab_installed"),
-                        content: <InstalledGamesPage serverAPI={serverAPI} />
+                        content: <Kit wide><InstalledGamesPage serverAPI={serverAPI} /></Kit>
                     },
                     {
                         title: t("tab_platforms"),
-                        content: <PlatformsPage serverAPI={serverAPI} />
+                        content: <Kit wide><PlatformsPage serverAPI={serverAPI} /></Kit>
                     },
                     {
                         title: t("tab_free"),
-                        content: <FreeGamesPage serverAPI={serverAPI} />
+                        content: <Kit wide><FreeGamesPage serverAPI={serverAPI} /></Kit>
                     },
                     {
                         title: t("tab_deps"),
-                        content: <DependenciesTab serverAPI={serverAPI} />
+                        content: <Kit wide><DependenciesTab serverAPI={serverAPI} /></Kit>
                     },
                     {
                         title: t("tab_logs"),
@@ -545,15 +525,15 @@ export function aboutPages(serverAPI: ServerAPI, isDeveloperMode: boolean) {
                     {
                         title: t("tab_dev"),
                         visible: isDeveloperMode,
-                        content: <div style={{ padding: "0 8px" }}>
-                            <Section title={t("sec_devtools")} color="#f44336">
+                        content: <Kit wide>
+                            <Section title={t("sec_devtools")} color="#f44336" icon={FaFlask}>
                                 <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, opacity: 0.7, marginBottom: 6 }}>
                                     <FaFlask size={12} />
                                     <span>{t("devtools_desc")}</span>
                                 </div>
                                 <Developer serverAPI={serverAPI} />
                             </Section>
-                        </div>
+                        </Kit>
                     }
 
     ];

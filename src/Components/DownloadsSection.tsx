@@ -1,7 +1,8 @@
-import { DialogButton, Focusable, Navigation, ServerAPI } from "decky-frontend-lib";
+import { Focusable, Navigation, ServerAPI } from "decky-frontend-lib";
 import React, { VFC, useEffect, useState } from "react";
-import { FaSkull, FaTimes, FaDownload, FaPause, FaPlay } from "react-icons/fa";
+import { FaSkull, FaTimes, FaDownload, FaListUl, FaPause, FaPlay } from "react-icons/fa";
 import { storeTheme } from "./Styled";
+import { CARD, KitCss, MUTED, Pill, Section, Tile } from "./Kit";
 import { currentLocale, t } from "../i18n";
 import { formatRate, parseDesc } from "../Utils/units";
 import { QueueItem, SET_OF, STORE_OF, getQueue, onQueueChange, prioritize, removeCurrent, removeFromQueue, setPaused } from "../Utils/downloadQueue";
@@ -43,22 +44,6 @@ function useArt(serverAPI: ServerAPI, set: string | undefined, shortname: string
 const HISTORY = 60;
 const history: Record<string, number[]> = {};
 
-// Our plugins' pill buttons (same as the filters and Installed games page):
-// light fill, thin border, white ring under the controller focus.
-const PILL = { minWidth: 0, width: "auto", height: 30, lineHeight: "30px", padding: "0 16px", borderRadius: 15,
-    display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, letterSpacing: ".3px",
-    background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.85)", border: "1px solid rgba(255,255,255,0.14)" };
-const Pill: VFC<{ onClick: () => void; danger?: boolean; children?: any }> = ({ onClick, danger, children }) => {
-    const [focus, setFocus] = useState(false);
-    const base = danger ? { ...PILL, color: "#ff8a80", border: "1px solid rgba(255,82,82,0.35)" } : PILL;
-    return (
-        <DialogButton onClick={onClick} onGamepadFocus={() => setFocus(true)} onGamepadBlur={() => setFocus(false)}
-            style={focus ? { ...base, outline: "2px solid #fff", outlineOffset: 2, filter: "brightness(1.3)" } : base}>
-            {children}
-        </DialogButton>
-    );
-};
-
 const Stat: VFC<{ label: string; value: string; color: string }> = ({ label, value, color }) => (
     <div style={{ flex: 1 }}>
         <div style={{ fontSize: 10, letterSpacing: ".5px", textTransform: "uppercase", opacity: 0.75, display: "flex", alignItems: "center", gap: 6 }}>
@@ -73,7 +58,7 @@ const Bar: VFC<{ label: string; right: string; pct: number; color: string }> = (
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 5 }}>
             <span>{label}</span><span style={{ opacity: 0.85 }}>{right}</span>
         </div>
-        <div style={{ height: 4, background: "rgba(255,255,255,0.15)" }}>
+        <div style={{ height: 5, borderRadius: 3, overflow: "hidden", background: "rgba(255,255,255,0.15)" }}>
             <div style={{ height: "100%", width: `${Math.min(100, Math.max(0, pct))}%`, background: color, transition: "width .5s" }} />
         </div>
     </div>
@@ -112,7 +97,7 @@ const CurrentBanner: VFC<{ serverAPI: ServerAPI; d: Dl }> = ({ serverAPI, d }) =
     const dataPct = installing ? 100 : d.pct;
     const installPct = installing ? d.pct : 0;
     return (
-        <div style={{ position: "relative", height: 250, overflow: "hidden", background: "#10161d" }}>
+        <div className="sk-card" style={{ ...CARD, position: "relative", height: 250, overflow: "hidden", background: "#10161d", margin: "0 0 12px" }}>
             {art.hero && <img src={art.hero} style={{ position: "absolute", left: 0, top: 0, height: "100%", width: "62%", objectFit: "cover" }} />}
             <div style={{ position: "absolute", inset: 0,
                 background: "linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.25) 35%, rgba(16,22,29,0.85) 55%, #10161d 62%)" }} />
@@ -229,8 +214,8 @@ export const SkullKeyDownloads: VFC<{ serverAPI: ServerAPI; showEmpty?: boolean;
     }, []);
     const accent = storeTheme("classics").color;
     const header = embedded ? null : (
-        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "16px 24px 12px" }}>
-            <FaSkull size={24} color={accent} />
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "16px 4px 12px" }}>
+            <Tile size={38} color={accent}><FaSkull /></Tile>
             <span style={{ fontSize: 22, fontWeight: 700 }}>SkullKey</span>
             <span style={{ fontSize: 15, opacity: 0.6, display: "flex", alignItems: "center", gap: 6 }}><FaDownload size={12} /> {t("dl_title")}</span>
         </div>
@@ -244,26 +229,28 @@ export const SkullKeyDownloads: VFC<{ serverAPI: ServerAPI; showEmpty?: boolean;
                         pct: last?.pct || 0, desc: last?.desc || "", dest: last?.dest, paused: true });
     }
     if (!shown.length && !pending.length)
-        return showEmpty ? <div>{header}<div style={{ padding: "8px 24px", opacity: 0.7, fontSize: 16 }}>{t("dl_none")}</div></div> : null;
+        return showEmpty ? (
+            <div className="sk-ui sk-wide"><KitCss />{header}
+                <div className="sk-card" style={{ ...CARD, padding: "34px 20px", display: "flex", flexDirection: "column", alignItems: "center",
+                    gap: 12, fontSize: 15, color: MUTED }}>
+                    <Tile size={46}><FaDownload /></Tile>{t("dl_none")}
+                </div>
+            </div>
+        ) : null;
     return (
-        <div>
+        <div className="sk-ui sk-wide"><KitCss />
             {header}
             {shown
                 // a game waiting in line is shown once, under "Up next"
                 .filter(d => !pending.some(q => STORE_OF[q.set] === d.store && q.shortname === d.id))
                 .map(d => <CurrentBanner key={d.store + ":" + d.id} serverAPI={serverAPI} d={d} />)}
-            <div style={{ padding: "14px 24px" }}>
-                <div style={{ fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".5px", color: accent,
-                              margin: "4px 0 10px", display: "flex", alignItems: "center", gap: 10 }}>
-                    {t("queue_next")} <span style={{ opacity: 0.7 }}>({pending.length})</span>
-                    <div style={{ flex: 1, height: 1, background: "rgba(255,255,255,0.15)" }} />
-                </div>
-                {!pending.length && <div style={{ opacity: 0.6, fontSize: 15 }}>{t("queue_empty")}</div>}
+            <Section title={`${t("queue_next")} (${pending.length})`} icon={FaListUl}>
+                {!pending.length && <div style={{ color: MUTED, fontSize: 14 }}>{t("queue_empty")}</div>}
                 <Focusable style={{ display: "flex", flexDirection: "column" }}>
                     {pending.map((q, i) => <QueueRow key={q.set + ":" + q.shortname} serverAPI={serverAPI} q={q} i={i}
                         progress={active.find(d => d.store === STORE_OF[q.set] && d.id === q.shortname) || lastKnown[q.set + ":" + q.shortname]} />)}
                 </Focusable>
-            </div>
+            </Section>
         </div>
     );
 };
@@ -271,7 +258,7 @@ export const SkullKeyDownloads: VFC<{ serverAPI: ServerAPI; showEmpty?: boolean;
 // SkullKey's own Downloads page (route /skullkey-downloads), opened from the
 // download button of every store tab and from the queue notifications.
 export const SkullKeyDownloadsPage: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => (
-    <div style={{ marginTop: 40, height: "calc(100% - 40px)", overflowY: "auto", background: "#0e141b" }}>
+    <div style={{ marginTop: 40, height: "calc(100% - 40px)", overflowY: "auto", background: "#0e141b", padding: "0 24px 60px", boxSizing: "border-box" }}>
         <SkullKeyDownloads serverAPI={serverAPI} showEmpty />
     </div>
 );

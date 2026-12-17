@@ -44,6 +44,8 @@ class NewPortsTests(unittest.TestCase):
         cases = (
             ("acgc-pc-port", "ACGC-PC-Port0.9.3.zip", "winarchive", "AnimalCrossing.exe"),
             ("pt-pc", "P.T.PC.Port.Setup-linux", "ptsetup", "pt"),
+            ("hotd3recomp", "HouseOfTheDead3-recomp-v1.1.0-linux-x86_64.tar.gz", "archive", "HouseOfTheDead3-recomp.sh"),
+            ("infamous2port", "inFAMOUS2-port-v0.6.4-Linux-x64.zip", "archive", "Play inFAMOUS 2"),
         )
         for name, asset, kind, exe in cases:
             with self.subTest(name=name):
@@ -64,10 +66,21 @@ class NewPortsTests(unittest.TestCase):
         self.assertEqual(info["name"], "ACGC-PC-Port0.9.3.zip")
         self.assertEqual(info["tag"], "v0.9.3-playtest@2026-08-02T00:55:54Z")
 
+    def test_native_launchers_are_selected_instead_of_bundled_tools(self):
+        for name, launcher in (("hotd3recomp", "HouseOfTheDead3-recomp.sh"),
+                               ("infamous2port", "Play inFAMOUS 2")):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "compiler").write_bytes(b"\x7fELF" + b"x" * 1024)
+                wanted = root / launcher
+                wanted.write_bytes(b"\x7fELF" if name == "infamous2port" else b"#!/bin/sh\n")
+                with patch.object(ports, "port_dir", return_value=root):
+                    self.assertEqual(ports.find_exe(ports.APPS[name]), wanted)
+
     def test_each_language_has_description_and_file_instructions(self):
         for lang in ports_i18n.LANGS:
             with patch.dict(os.environ, {"LC_ALL": f"{lang}_XX.UTF-8"}):
-                for name in ("acgc-pc-port", "pt-pc"):
+                for name in ("acgc-pc-port", "pt-pc", "hotd3recomp", "infamous2port"):
                     with self.subTest(lang=lang, name=name):
                         self.assertTrue(ports_i18n.desc_for(name))
                         self.assertTrue(ports_i18n.needs_line(ports.APPS[name]))

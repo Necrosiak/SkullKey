@@ -1906,7 +1906,163 @@ DESCS = {
         'pl': 'RBDOOM-3-BFG (Doom 3 BFG) — wolny silnik uruchamiający oryginalne pliki gry. Wersja dla Windows, uruchamiana przez Proton.',
         'ru': 'RBDOOM-3-BFG (Doom 3 BFG) — свободный движок, запускающий файлы оригинальной игры. Версия для Windows, запускается через Proton.',
     },
+    'hotd3recomp': {
+        'en': 'Native Linux arcade port (glibc 2.38+). Import your own Chihiro dump in the launcher; the PC/Wii versions are not substitutes. French and controller navigation available. Netplay requires Vulkan; some slowdowns remain. PolyForm Noncommercial license: non-commercial use only. Not validated on our Steam Deck.',
+        'fr': 'Port arcade Linux natif (glibc 2.38+). Importez votre propre dump Chihiro dans le lanceur ; les versions PC/Wii ne conviennent pas. Français et navigation manette disponibles. Vulkan requis en réseau ; quelques ralentissements subsistent. Licence PolyForm Noncommercial : usage non commercial uniquement. Non validé sur notre Steam Deck.',
+        'de': 'Nativer Linux-Arcade-Port (glibc 2.38+). Eigenen Chihiro-Dump im Launcher importieren; PC/Wii-Versionen sind kein Ersatz. Französisch und Controller-Navigation verfügbar. Netzspiel benötigt Vulkan; einzelne Verlangsamungen bleiben. PolyForm Noncommercial: nur nichtkommerzielle Nutzung. Von uns nicht auf Steam Deck getestet.',
+        'es': 'Port arcade nativo para Linux (glibc 2.38+). Importa tu propio volcado Chihiro en el lanzador; las versiones PC/Wii no sirven. Francés y navegación con mando disponibles. El juego en red requiere Vulkan; persisten algunas ralentizaciones. Licencia PolyForm Noncommercial: solo uso no comercial. No probado por nosotros en Steam Deck.',
+        'it': 'Port arcade nativo per Linux (glibc 2.38+). Importa il tuo dump Chihiro nel launcher; le versioni PC/Wii non sono adatte. Francese e navigazione con controller disponibili. Il gioco in rete richiede Vulkan; restano alcuni rallentamenti. Licenza PolyForm Noncommercial: solo uso non commerciale. Non verificato da noi su Steam Deck.',
+        'pt': 'Port arcade nativo para Linux (glibc 2.38+). Importe o seu dump Chihiro no lançador; as versões PC/Wii não servem. Francês e navegação com comando disponíveis. O jogo em rede exige Vulkan; persistem alguns abrandamentos. Licença PolyForm Noncommercial: apenas uso não comercial. Não validado por nós no Steam Deck.',
+        'nl': 'Native Linux-arcadeport (glibc 2.38+). Importeer je eigen Chihiro-dump in de launcher; de PC/Wii-versies zijn niet geschikt. Frans en controllerbediening beschikbaar. Netwerkspel vereist Vulkan; soms nog vertragingen. PolyForm Noncommercial: alleen niet-commercieel gebruik. Door ons niet op Steam Deck getest.',
+        'pl': 'Natywny port arcade dla Linuksa (glibc 2.38+). Zaimportuj własny zrzut Chihiro w launcherze; wersje PC/Wii nie pasują. Dostępny francuski i obsługa pada. Gra sieciowa wymaga Vulkan; pozostają sporadyczne spowolnienia. Licencja PolyForm Noncommercial: tylko użytek niekomercyjny. Niezweryfikowany przez nas na Steam Deck.',
+        'ru': 'Нативный аркадный порт для Linux (glibc 2.38+). Импортируйте собственный дамп Chihiro в лаунчере; версии PC/Wii не подходят. Есть французский язык и управление геймпадом. Для сетевой игры нужен Vulkan; возможны замедления. PolyForm Noncommercial: только некоммерческое использование. На Steam Deck нами не проверен.',
+    },
+    'infamous2port': {
+        'en': 'Native Linux PS3 port (Vulkan, glibc 2.35+). First launch opens the installer if needed: prepare and compile your own copy in Desktop Mode. A PSN copy needs your own RAP license. The installer downloads tools, the game update and PS3 firmware. Disable its Add to Steam option to avoid duplicate shortcuts. MIT project; gameplay not validated here.',
+        'fr': 'Port PS3 Linux natif (Vulkan, glibc 2.35+). Le premier lancement ouvre si nécessaire l’installeur : préparez et compilez votre copie en mode Bureau. Version PSN : licence RAP personnelle requise. L’installeur télécharge outils, mise à jour du jeu et firmware PS3. Décochez son option Add to Steam pour éviter un doublon. Projet MIT ; jeu non validé chez nous.',
+        'de': 'Nativer Linux-PS3-Port (Vulkan, glibc 2.35+). Beim ersten Start öffnet sich bei Bedarf der Installer: eigene Kopie im Desktop-Modus vorbereiten und kompilieren. PSN benötigt die eigene RAP-Lizenz. Tools, Spielupdate und PS3-Firmware werden heruntergeladen. Add to Steam dort abwählen, um doppelte Verknüpfungen zu vermeiden. MIT-Projekt; von uns nicht spielgetestet.',
+        'es': 'Port PS3 nativo para Linux (Vulkan, glibc 2.35+). El primer inicio abre el instalador si hace falta: prepara y compila tu copia en modo Escritorio. PSN necesita tu licencia RAP. Se descargan herramientas, la actualización del juego y el firmware PS3. Desmarca Add to Steam para evitar accesos duplicados. Proyecto MIT; no probado jugando aquí.',
+        'it': 'Port PS3 nativo per Linux (Vulkan, glibc 2.35+). Il primo avvio apre se necessario il programma di installazione: prepara e compila la tua copia in modalità Desktop. PSN richiede la tua licenza RAP. Scarica strumenti, aggiornamento del gioco e firmware PS3. Disattiva Add to Steam per evitare collegamenti duplicati. Progetto MIT; gioco non verificato da noi.',
+        'pt': 'Port PS3 nativo para Linux (Vulkan, glibc 2.35+). O primeiro arranque abre o instalador se necessário: prepare e compile a sua cópia no modo Ambiente de Trabalho. PSN exige a sua licença RAP. Descarrega ferramentas, atualização do jogo e firmware PS3. Desative Add to Steam para evitar atalhos duplicados. Projeto MIT; jogo não validado por nós.',
+        'nl': 'Native Linux-PS3-port (Vulkan, glibc 2.35+). De eerste start opent indien nodig het installatieprogramma: bereid je eigen kopie voor en compileer deze in bureaubladmodus. PSN vereist je eigen RAP-licentie. Downloadt hulpmiddelen, de spelupdate en PS3-firmware. Schakel Add to Steam uit om dubbele snelkoppelingen te voorkomen. MIT-project; spelen hier niet getest.',
+        'pl': 'Natywny port PS3 dla Linuksa (Vulkan, glibc 2.35+). Pierwsze uruchomienie w razie potrzeby otwiera instalator: przygotuj i skompiluj własną kopię w trybie pulpitu. PSN wymaga własnej licencji RAP. Pobiera narzędzia, aktualizację gry i firmware PS3. Wyłącz Add to Steam, aby uniknąć duplikatów skrótów. Projekt MIT; rozgrywka przez nas niezweryfikowana.',
+        'ru': 'Нативный порт PS3 для Linux (Vulkan, glibc 2.35+). Первый запуск при необходимости открывает установщик: подготовьте и скомпилируйте свою копию в режиме рабочего стола. Для PSN нужна собственная лицензия RAP. Загружаются инструменты, обновление игры и прошивка PS3. Отключите Add to Steam во избежание дубликатов ярлыков. Проект MIT; игровой процесс нами не проверен.',
+    },
 }
+
+
+# Reviewed December 2026 additions. Shared backend descriptions serve both UI views.
+_CURATED_TEXT = {'en': 'Linux port or launcher for {game}. Supply your own original game files and complete upstream setup '
+       'in Desktop Mode before playing. Experimental: gameplay has not been validated here. Requirements and '
+       'limits: {technical}. Project license: {license}; third-party components keep their own terms.',
+ 'fr': 'Port ou lanceur Linux de {game}. Fournissez vos fichiers de jeu originaux et terminez la préparation '
+       'du projet en mode Bureau avant de jouer. Expérimental : fonctionnement en jeu non validé chez nous. '
+       'Prérequis et limites : {technical}. Licence du projet : {license} ; les composants tiers gardent '
+       'leurs conditions.',
+ 'de': 'Linux-Port oder Launcher für {game}. Eigene Original-Spieldateien bereitstellen und die Einrichtung '
+       'des Projekts vor dem Spielen im Desktop-Modus abschließen. Experimentell: von uns nicht '
+       'spielgetestet. Voraussetzungen und Grenzen: {technical}. Projektlizenz: {license}; '
+       'Drittanbieter-Komponenten behalten ihre Bedingungen.',
+ 'es': 'Port o lanzador Linux de {game}. Aporta tus archivos originales y completa la preparación del '
+       'proyecto en modo Escritorio antes de jugar. Experimental: no hemos validado la jugabilidad. '
+       'Requisitos y límites: {technical}. Licencia del proyecto: {license}; los componentes de terceros '
+       'conservan sus condiciones.',
+ 'it': 'Port o launcher Linux di {game}. Fornisci i tuoi file originali e completa la preparazione del '
+       'progetto in modalità Desktop prima di giocare. Sperimentale: gioco non verificato da noi. Requisiti '
+       'e limiti: {technical}. Licenza del progetto: {license}; i componenti di terze parti mantengono le '
+       'proprie condizioni.',
+ 'pt': 'Port ou lançador Linux de {game}. Forneça os seus ficheiros originais e conclua a preparação do '
+       'projeto no modo Ambiente de Trabalho antes de jogar. Experimental: jogo não validado por nós. '
+       'Requisitos e limites: {technical}. Licença do projeto: {license}; os componentes de terceiros mantêm '
+       'as suas condições.',
+ 'nl': 'Linux-port of launcher voor {game}. Lever je eigen originele spelbestanden aan en voltooi de '
+       'voorbereiding van het project in bureaubladmodus. Experimenteel: spelen is door ons niet '
+       'gevalideerd. Vereisten en beperkingen: {technical}. Projectlicentie: {license}; onderdelen van '
+       'derden behouden hun voorwaarden.',
+ 'pl': 'Port lub launcher Linuksa dla {game}. Dostarcz własne oryginalne pliki gry i przed graniem ukończ '
+       'przygotowanie projektu w trybie pulpitu. Wersja eksperymentalna: rozgrywka niezweryfikowana przez '
+       'nas. Wymagania i ograniczenia: {technical}. Licencja projektu: {license}; składniki innych autorów '
+       'zachowują własne warunki.',
+ 'ru': 'Порт или лаунчер Linux для {game}. Предоставьте свои оригинальные файлы игры и завершите подготовку '
+       'проекта в режиме рабочего стола. Экспериментальная версия: игровой процесс нами не проверен. '
+       'Требования и ограничения: {technical}. Лицензия проекта: {license}; сторонние компоненты сохраняют '
+       'свои условия.'}
+_CURATED_INFO = {'conkerbfdreloaded': ("Conker's Bad Fur Day",
+                       'glibc 2.35+; Vulkan; SDL2 / GTK3 / FreeType',
+                       'MIT / GPL-3.0'),
+ 'wwe2k14recomp': ('WWE 2K14', 'glibc 2.38+; AVX2; Vulkan / GTK3', 'BSD-3-Clause / GPL-3.0'),
+ 'defjamffnyrecomp': ('Def Jam: Fight for NY', 'Vulkan; local build from your dump', 'MIT'),
+ 'fifastreetpcport': ('FIFA Street',
+                      'Linux launcher + Steam/Proton; Desktop Mode setup; Deck untested',
+                      'MIT + third-party licenses'),
+ 'dod3recomp': ('Drakengard 3', 'glibc 2.38+; AVX2; Vulkan 1.3', 'MIT'),
+ 'pilotwings64recomp': ('Pilotwings 64', 'Vulkan; SDL2 / GTK3 / FreeType', 'MIT + third-party licenses'),
+ 'iss2000recomp': ('International Superstar Soccer 2000', 'glibc 2.34+; Vulkan', 'GPL-3.0'),
+ 'skate3recomp': ('Skate 3', 'Vulkan; Linux / Steam Deck guide available', 'BSD-3-Clause'),
+ 'zeldawwhdrecomp': ('The Legend of Zelda: The Wind Waker HD',
+                     'glibc 2.35+; Vulkan; first-run local compilation',
+                     'MPL-2.0'),
+ 'yakumo': ('Monster Hunter Portable 3rd', 'glibc 2.29+; Vulkan; bundled SDL3 / FFmpeg', 'MIT'),
+ 'dinorecomp': ('Dinosaur Planet', 'Work in progress', 'GPL-3.0'),
+ 'gdiffuser': ('F-Zero X', 'glibc 2.35+; all three dumps required', 'MIT + third-party licenses'),
+ 'eternalsonatareprise': ('Eternal Sonata', 'Prepare content with upstream tools before Play', 'MIT'),
+ 'cvlodrecomp': ('Castlevania: Legacy of Darkness',
+                 'WIP: gameplay stability still under investigation',
+                 'GPL-3.0-only'),
+ 'jetsetradiofutureunleashed': ('Jet Set Radio Future',
+                                'glibc 2.34+; OpenGL 3.3; Linux less tested than macOS',
+                                'MIT'),
+ 'openshao': ('Mortal Kombat: Shaolin Monks',
+              'glibc 2.38+; SSE4.2 / POPCNT; Vulkan 1.2 + dynamic rendering / timeline semaphores; libcurl',
+              'GPL-2.0-or-later'),
+ 'dkrr': ('Diddy Kong Racing', 'Use matching builds for multiplayer', 'MIT'),
+ 'megamanx4recomp': ('Mega Man X4', 'glibc 2.38+; OpenBIOS included', 'MIT + third-party licenses'),
+ 'megamanx5recomp': ('Mega Man X5',
+                     'OpenBIOS included; non-commercial use only',
+                     'PolyForm Noncommercial 1.0.0'),
+ 'downhillrevived': ('Downhill Domination', 'glibc 2.35+; Vulkan; experimental Linux build', 'GPL-3.0'),
+ 'shadowofthecolossuspc': ('Shadow of the Colossus', 'glibc 2.38+; Vulkan 1.3; SSD recommended', 'GPL-2.0'),
+ 'nsmbwiimultiplayerrecompilation': ('New Super Mario Bros. Wii',
+                                     'glibc 2.35+; Vulkan; recent Linux builds not physically retested '
+                                     'upstream',
+                                     'GPL-3.0'),
+ 'nsmburecomp': ('New Super Mario Bros. U', 'glibc 2.35+; Vulkan 1.1; local compilation', 'MPL-2.0'),
+ 'dragonscrownpropc': ("Dragon's Crown Pro",
+                       'glibc 2.31+; Vulkan 1.1; experimental Linux / Steam Deck build; Europe experimental',
+                       'GPL-2.0'),
+ 'wariolandshakeitnativepc': ('Wario Land: Shake It!',
+                              'System Clang / CMake / Ninja and development libraries required; build 15–45 '
+                              'min; stock SteamOS needs preparation',
+                              'GPL-3.0'),
+ 'gearsofwar2pcport': ('Gears of War 2',
+                       'AVX2 / x86-64-v3; Vulkan; manual game-data placement',
+                       'BSD-3-Clause'),
+ 'streetballrevival': ('NBA Street Vol. 2', 'Experimental Linux build', 'MIT'),
+ 'ssx3recomp2': ('SSX 3',
+                 'glibc 2.39+; Vulkan; run.sh opens install_game.sh if needed; new save slots untested',
+                 'GPL-3.0'),
+ 'super3d': ("Super Mario 3D World + Bowser's Fury",
+             'AVX2; Vulkan 1.3; Bowser’s Fury and later worlds not fully tested',
+             'MIT')}
+_CURATED_TECH_FR = {'defjamffnyrecomp': 'Vulkan ; compilation locale depuis votre dump Xbox USA',
+ 'fifastreetpcport': 'lanceur Linux, jeu via Steam/Proton ; préparation en mode Bureau ; Steam Deck non '
+                     'testé par l’auteur',
+ 'pilotwings64recomp': 'Vulkan ; SDL2, GTK3 et FreeType fournis par la distribution',
+ 'skate3recomp': 'Vulkan ; guide Linux et Steam Deck fourni par l’auteur',
+ 'zeldawwhdrecomp': 'glibc 2.35+ ; Vulkan ; compilation locale au premier lancement',
+ 'yakumo': 'glibc 2.29+ ; Vulkan ; SDL3 et FFmpeg inclus ; version PS3 HD requise',
+ 'dinorecomp': 'prototype de décembre 2000, sans correctif ; projet en cours de développement',
+ 'gdiffuser': 'glibc 2.35+ ; ROM, disque Expansion Kit et IPL 64DD obligatoires',
+ 'eternalsonatareprise': 'contenu à préparer avec les outils du projet avant de jouer ; destination '
+                         'assets/recomplauncher',
+ 'cvlodrecomp': 'WIP : stabilité en jeu encore en cours d’investigation',
+ 'jetsetradiofutureunleashed': 'glibc 2.34+ ; OpenGL 3.3 ; Linux moins testé que macOS par l’auteur',
+ 'openshao': 'glibc 2.38+ ; SSE4.2 / POPCNT ; Vulkan 1.2 avec rendu dynamique et timeline semaphores ; '
+             'libcurl',
+ 'dkrr': 'mêmes versions nécessaires pour le multijoueur ; ROM japonaise hors ligne uniquement',
+ 'megamanx4recomp': 'glibc 2.38+ ; OpenBIOS inclus ; disque USA original uniquement',
+ 'megamanx5recomp': 'OpenBIOS inclus ; licence réservée à l’usage non commercial',
+ 'downhillrevived': 'glibc 2.35+ ; Vulkan ; build Linux expérimental',
+ 'shadowofthecolossuspc': 'glibc 2.38+ ; Vulkan 1.3 ; SSD recommandé ; version PS4 requise',
+ 'nsmbwiimultiplayerrecompilation': 'glibc 2.35+ ; Vulkan ; builds Linux récents non retestés sur matériel '
+                                    'réel par l’auteur',
+ 'nsmburecomp': 'glibc 2.35+ ; Vulkan 1.1 ; compilation locale',
+ 'dragonscrownpropc': 'glibc 2.31+ ; Vulkan 1.1 ; Linux et Steam Deck expérimentaux ; région Europe '
+                      'expérimentale',
+ 'wariolandshakeitnativepc': 'Clang, CMake, Ninja et bibliothèques de développement système requis ; '
+                             'compilation de 15 à 45 min ; SteamOS standard à préparer',
+ 'gearsofwar2pcport': 'AVX2 / x86-64-v3 ; Vulkan ; fichiers du jeu à placer manuellement près de gow2.sh',
+ 'streetballrevival': 'build Linux expérimental ; disque PS2 USA requis',
+ 'ssx3recomp2': 'glibc 2.39+ ; Vulkan ; run.sh ouvre install_game.sh si nécessaire ; nouveau slot de '
+                'sauvegarde non testé',
+ 'super3d': 'AVX2 ; Vulkan 1.3 ; Bowser’s Fury et mondes avancés non entièrement testés'}
+for _name, (_game, _technical, _license) in _CURATED_INFO.items():
+    DESCS[_name] = {
+        _lang: _template.format(game=_game,
+            technical=_CURATED_TECH_FR.get(_name, _technical) if _lang == "fr" else _technical,
+            license=_license)
+        for _lang, _template in _CURATED_TEXT.items()
+    }
 
 
 _UPDATE_AVAIL = {

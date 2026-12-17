@@ -2,11 +2,17 @@
 # Epic extension dependencies: legendary (the Epic Games client used by Heroic).
 # Stand-alone : legendary est installé dans un venv pip dédié (comme GOG/Amazon)
 # → AUCUNE dépendance flatpak obligatoire (CachyOS/Arch/Fedora/Debian OK).
-# Un flatpak legendary DÉJÀ installé (installs historiques Bazzite) est gardé
-# tel quel et reste prioritaire (cf settings.sh) ; les deux backends partagent
-# la même config via le symlink multi-comptes.
+# Le flatpak legendary des installs historiques Bazzite n'existe plus sur
+# Flathub (bloqué en 0.20.37) : il ne sert plus que de secours tant que le venv
+# n'est pas prêt (cf settings.sh). Il n'est pas désinstallé, et les deux lisent
+# la même config via le symlink multi-comptes : la connexion est conservée.
 VENV="${HOME}/.local/share/skullkey-legendary"
 LEGACY_FLATPAK="com.github.derrod.legendary"
+# Version attendue : l'augmenter met à jour les installs existantes au prochain
+# démarrage. Le marqueur est écrit après un pip réussi, quelle que soit la
+# version obtenue : un Python trop ancien ne relance pas pip à chaque démarrage.
+LEGENDARY_VERSION="0.21.1"
+MARKER="${VENV}/skullkey-version"
 
 # Auto-détection du python pour builder le venv, SELON L'OS (cf GOG/Amazon) :
 # Homebrew sur Bazzite/SteamOS (python système sans headers), sinon python
@@ -65,10 +71,11 @@ venv_healthy() {
 }
 
 function install() {
-    if flatpak_legendary_present; then
-        echo "legendary flatpak déjà installé → gardé (prioritaire), pas de venv"
+    if ! pick_python; then
+        # Pas de Python utilisable : l'ancien flatpak continue de dépanner.
+        flatpak_legendary_present || return 1
+        echo "legendary: keeping the old flatpak, no Python to install a newer version"
     else
-        pick_python || return 1
         if [ -d "${VENV}" ] && ! "${VENV}/bin/python" -c "import sys" >/dev/null 2>&1; then
             echo "legendary venv is broken (its Python is gone) → rebuilding it"
             rm -rf "${VENV}"
@@ -76,8 +83,10 @@ function install() {
         if [ ! -x "${VENV}/bin/pip" ]; then
             "${PY}" -m venv "${VENV}"
         fi
-        "${VENV}/bin/pip" install --upgrade legendary-gl
-        "${VENV}/bin/legendary" --version && echo "legendary installed OK"
+        if "${VENV}/bin/pip" install --upgrade legendary-gl && "${VENV}/bin/legendary" --version; then
+            echo "${LEGENDARY_VERSION}" > "${MARKER}"
+            echo "legendary installed OK"
+        fi
     fi
     # protontricks (optionnel, utilisé par le bouton Protontricks) : natif si
     # présent, sinon flatpak si flatpak dispo, sinon simple note.
@@ -95,9 +104,9 @@ function install() {
 
 function check() {
     # Cheap, offline presence check used by the boot-time auto-provision.
-    # Exit 0 = deps present, non-zero = missing (triggers install).
-    [ -x "${VENV}/bin/legendary" ] && venv_healthy && return 0
-    flatpak_legendary_present
+    # Exit 0 = deps present, non-zero = missing or outdated (triggers install).
+    [ -x "${VENV}/bin/legendary" ] && venv_healthy &&
+        [ "$(cat "${MARKER}" 2>/dev/null)" == "${LEGENDARY_VERSION}" ]
 }
 
 if [ "$1" == "uninstall" ]; then

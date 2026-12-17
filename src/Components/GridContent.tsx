@@ -1,4 +1,5 @@
-import { DialogButton, Focusable, Menu, MenuItem, Navigation, ServerAPI, Spinner, TextField, gamepadTabbedPageClasses, showContextMenu, showModal } from "decky-frontend-lib";
+import { Focusable, Menu, MenuItem, Navigation, ServerAPI, Spinner, gamepadTabbedPageClasses, showContextMenu, showModal } from "decky-frontend-lib";
+import { CARD, KitCss, MUTED, Pill, TextField } from "./Kit";
 import { openDiskAdd } from "./DiskAddModal";
 import { ContentResult, ContentType, ExecuteArgs, GameData, GameDataList, MenuAction, ScriptActions } from "../Types/Types";
 import { Dispatch, SetStateAction, VFC, memo, useEffect, useState } from "react";
@@ -49,7 +50,6 @@ export const GridContent: VFC<GridContentProps> = ({ content, serverAPI, initAct
     // fenêtre « Action not found » (SkullKey #4).
     const [hasTabConfig, setHasTabConfig] = useState(false);
     const [accessFilter, setAccessFilter] = useState<string>("");
-    const [pillFocus, setPillFocus] = useState<string | null>(null);
     // The store is re-reading its library in the background (new purchases,
     // claimed free games): reload the grid once it had time to finish.
     useEffect(() => {
@@ -153,6 +153,7 @@ export const GridContent: VFC<GridContentProps> = ({ content, serverAPI, initAct
                 </div>
             }
         >
+            <KitCss />
             <style>{`
                 .${contentTabsContainerClass} .${gamepadTabbedPageClasses.TabContentsScroll} {
                     scroll-padding-top: calc( var(--basicui-header-height) + 140px ) !important;
@@ -162,22 +163,22 @@ export const GridContent: VFC<GridContentProps> = ({ content, serverAPI, initAct
                     padding-top: 15px;
                 }
             `}</style>
-            <Focusable style={{ display: "flex", gap: '15px' }}>
-                <div style={{ width: '100%' }}>
+            <Focusable style={{ display: "flex", gap: '8px', alignItems: 'center' }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
                     <TextField
                         placeholder={t("search")}
                         value={filter}
-                        onChange={(e) => {
+                        onChange={(e: any) => {
                             updateCache('filter', e.target.value);
                             setFilter(e.target.value);
                         }}
                     />
                 </div>
                 {initActionSet === "DisksActions" && (
-                    <DialogButton style={{ minWidth: 0, width: "auto", padding: "0 14px", whiteSpace: "nowrap" }}
+                    <Pill
                         onClick={() => openDiskAdd(serverAPI, () => refreshContent && refreshContent())}>
                         {t("disks_add_button")}
-                    </DialogButton>
+                    </Pill>
                 )}
                 <IconBtn color={storeTheme(initActionSet).color} onClick={actionsMenu} disabled={!scriptActions}>
                     <FaSlidersH style={{ verticalAlign: 'middle' }} />
@@ -214,39 +215,25 @@ export const GridContent: VFC<GridContentProps> = ({ content, serverAPI, initAct
                 </div>
             )}
             {initActionSet === "XboxActions" && (
-                <Focusable flow-children="horizontal" style={{ display: "flex", gap: 8, paddingTop: 12, flexWrap: "wrap" }}>
-                    {(["", "owned", "gamepass", "free", "installed", "unsupported"] as const).map(key => {
-                        const active = accessFilter === key;
-                        const color = storeTheme(initActionSet).color;
-                        return (
-                            <DialogButton key={key || "all"}
-                                onGamepadFocus={() => setPillFocus(key)} onGamepadBlur={() => setPillFocus(null)}
-                                style={{
-                                    minWidth: 0, width: "auto", height: 32, padding: "0 18px", whiteSpace: "nowrap",
-                                    borderRadius: 16, fontSize: 13, fontWeight: 600, letterSpacing: ".3px",
-                                    lineHeight: "32px",
-                                    background: active ? color : "rgba(255,255,255,0.06)",
-                                    color: active ? "#fff" : "rgba(255,255,255,0.75)",
-                                    border: active ? `1px solid ${color}` : "1px solid rgba(255,255,255,0.12)",
-                                    boxShadow: active ? `0 0 10px ${color}66` : "none",
-                                    // Controller focus: a white ring the inline colours cannot hide.
-                                    ...(pillFocus === key ? { outline: "2px solid #fff", outlineOffset: 2, filter: "brightness(1.3)" } : {}),
-                                }}
-                                onClick={() => {
-                                    setAccessFilter(key);
-                                    refreshContent({ ...argsCache, limited: isLimited, access: key });
-                                }}>
-                                {t(key ? `xbox_filter_${key}` : "xbox_filter_all")}
-                            </DialogButton>
-                        );
-                    })}
+                <Focusable flow-children="horizontal" className="sk-card sk-ui"
+                    style={{ ...CARD, display: "flex", gap: 3, padding: 3, marginTop: 12, flexWrap: "wrap" }}>
+                    {(["", "owned", "gamepass", "free", "installed", "unsupported"] as const).map(key => (
+                        <Pill key={key || "all"} active={accessFilter === key} color={storeTheme(initActionSet).color}
+                            style={{ flex: "1 1 auto", ...(accessFilter === key ? {} : { background: "transparent", border: "1px solid transparent", color: MUTED }) }}
+                            onClick={() => {
+                                setAccessFilter(key);
+                                refreshContent({ ...argsCache, limited: isLimited, access: key });
+                            }}>
+                            {t(key ? `xbox_filter_${key}` : "xbox_filter_all")}
+                        </Pill>
+                    ))}
                 </Focusable>
             )}
             {argsCache.installed && (
                 <div style={{ margin: '8px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '5px' }}>
                     <div style={{ backgroundColor: storeTheme(initActionSet).color + '66', flex: 'auto', height: '1px' }} />
                     <div style={{ color: storeTheme(initActionSet).color, fontSize: '12px', textTransform: 'uppercase', fontWeight: 700 }}>
-                        Installed
+                        {t("xbox_filter_installed")}
                     </div>
                     <div style={{ backgroundColor: storeTheme(initActionSet).color + '66', flex: 'auto', height: '1px' }} />
                 </div>

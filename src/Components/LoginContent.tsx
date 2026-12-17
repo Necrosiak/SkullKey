@@ -10,6 +10,7 @@ import { executeAction } from "../Utils/executeAction";
 import { ErrorDisplay } from "./ErrorDisplay";
 import { gameIDFromAppID } from "../Utils/utils";
 import { ActionCard, notify, storeTheme } from "./Styled";
+import { CARD, Tile } from "./Kit";
 import { t } from "../i18n";
 import { SwitchAccountModal, accountName, callAccounts } from "./SwitchAccountModal";
 
@@ -305,12 +306,10 @@ export const LoginContent: VFC<{ serverAPI: ServerAPI; initActionSet: string; in
             innerElement = (
                 <>
                     <DialogLabel style={labelStyle as any}>
-                        <StoreIcon size={14} style={{ color: theme.color, flexShrink: 0 }} />
-                        <span style={{
-                            width: 8, height: 8, borderRadius: 4, flexShrink: 0,
-                            background: isLoggedIn ? '#4caf50' : '#f44336',
-                            boxShadow: `0 0 6px ${isLoggedIn ? '#4caf50' : '#f44336'}`,
-                        }} />
+                        <Tile size={30} color={theme.color}><StoreIcon /></Tile>
+                        <svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true" style={{ flexShrink: 0 }}>
+                            <circle cx="4" cy="4" r="4" fill={isLoggedIn ? '#4ade80' : '#ff6b61'} />
+                        </svg>
                         {isLoggedIn ? <>{t('connected')} <b>{status.Username}</b></> : t('not_connected')}
                     </DialogLabel>
                     <div style={{ width: 130 }}>
@@ -344,11 +343,8 @@ export const LoginContent: VFC<{ serverAPI: ServerAPI; initActionSet: string; in
 
     // Ligne horizontale pour la manette : Déconnexion ⇄ Changer de compte.
     return (
-        <Focusable flow-children="horizontal" style={{
-            display: "flex", minHeight: '40px', alignItems: 'center', gap: 10,
-            padding: '6px 10px', borderRadius: 6,
-            background: 'rgba(255,255,255,0.04)',
-            borderLeft: `3px solid ${theme.color}`,
+        <Focusable flow-children="horizontal" className="sk-card sk-ui" style={{
+            ...CARD, display: "flex", minHeight: '40px', alignItems: 'center', gap: 10, padding: '8px 10px',
         }}>
             {innerElement}
         </Focusable>

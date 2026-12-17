@@ -80,27 +80,51 @@ export function notify(data: { title?: string; body: string; duration?: number; 
     } catch (e) { console.error("[SkullKey] notify failed", e); }
 }
 
+// Solid backgrounds carry white text: darken the colour until it is readable
+// (4.5:1). Prime's orange or a yellow store would otherwise wash it out.
+export function fill(color: string): string {
+    if (!/^#[0-9a-f]{6}$/i.test(color)) return color;
+    let rgb = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
+    const light = () => rgb.map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+        .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    while (1.05 / (light() + 0.05) < 4.5) rgb = rgb.map(v => Math.floor(v * 0.95));
+    return "#" + rgb.map(v => v.toString(16).padStart(2, "0")).join("");
+}
+
+// White ring + coloured glow: the only focus look of the plugin. Steam's own
+// paints a light background under our white text.
+export function focusHalo(color: string, focused: boolean, scale = 1.02) {
+    return {
+        boxShadow: focused ? `0 0 0 2px #fff, 0 0 8px 1px ${color || ACCENT}` : "none",
+        transform: focused ? `scale(${scale})` : "scale(1)",
+        transition: "box-shadow .08s ease, transform .08s ease",
+        position: "relative" as const,
+        zIndex: focused ? 1 : 0,
+    };
+}
+
 // Clickable card: colored background when active, white halo + colored glow
 // on gamepad focus.
 export function CardBtn({ active, focused, color, disabled, center, big, onClick, onFocus, onBlur, children }: any) {
-    const c = color || ACCENT;
+    const c = fill(color || ACCENT);
     return (
         <Btn
+            noFocusRing
             disabled={disabled}
             onClick={onClick}
             onFocus={onFocus}
             onBlur={onBlur}
+            onGamepadFocus={onFocus}
+            onGamepadBlur={onBlur}
             style={{
                 display: "flex", alignItems: "center", justifyContent: center ? "center" : "flex-start",
                 gap: 8, width: "100%", minWidth: 0,
-                padding: big ? "12px 14px" : "7px 10px", margin: 0, minHeight: 0, boxSizing: "border-box",
-                borderRadius: 6, color: "#fff", fontSize: big ? 14 : 12, fontWeight: active ? 700 : 400,
-                background: active ? c : "rgba(255,255,255,0.05)",
-                border: active ? "1px solid " + c : "1px solid transparent",
-                boxShadow: focused ? "0 0 0 2px #fff, 0 0 8px 1px " + c : "none",
-                transform: focused ? "scale(1.02)" : "scale(1)",
-                transition: "box-shadow .08s ease, transform .08s ease",
-                opacity: disabled ? 0.5 : 1, zIndex: focused ? 1 : 0,
+                padding: big ? "12px 14px" : "9px 11px", margin: 0, minHeight: 0, boxSizing: "border-box",
+                borderRadius: 8, color: "#fff", fontSize: big ? 14 : 12.5, fontWeight: active ? 700 : 600, height: "auto", lineHeight: 1.3,
+                background: active ? c : "rgba(255,255,255,0.08)",
+                border: active ? "1px solid " + c : "1px solid rgba(255,255,255,0.1)",
+                opacity: disabled ? 0.5 : 1,
+                ...focusHalo(color, focused),
             }}
         >
             {children}
@@ -131,21 +155,22 @@ export function ActionCard({ color, active, disabled, center, big, onClick, chil
 // Small square icon button (toolbar) with the same halo treatment.
 export function IconBtn({ color, disabled, onClick, children }: any) {
     const [focused, setFocused] = useState(false);
-    const c = color || ACCENT;
     return (
         <Btn
             disabled={disabled}
             onClick={onClick}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
+            onGamepadFocus={() => setFocused(true)}
+            onGamepadBlur={() => setFocused(false)}
+            noFocusRing
             style={{
                 width: 48, minWidth: 48, padding: 0, margin: 0, minHeight: 40, boxSizing: "border-box",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                borderRadius: 6, color: "#fff",
-                background: focused ? c : "rgba(255,255,255,0.06)",
-                boxShadow: focused ? "0 0 0 2px #fff, 0 0 8px 1px " + c : "none",
-                transition: "background .08s ease, box-shadow .08s ease",
+                borderRadius: 8, color: "#fff",
+                background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.1)",
                 opacity: disabled ? 0.5 : 1,
+                ...focusHalo(color, focused, 1),
             }}
         >
             {children}

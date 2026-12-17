@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 EPICCONF="${DECKY_PLUGIN_DIR}/scripts/epic-config.py"
 
-# stand-alone : legendary = flatpak si déjà installé (installs historiques
-# Bazzite/SteamOS), sinon venv pip ~/.local/share/skullkey-legendary construit
-# par install_deps.sh (CachyOS/Arch/Fedora/Debian n'ont pas forcément flatpak).
+# stand-alone : legendary = venv pip ~/.local/share/skullkey-legendary construit
+# par install_deps.sh. L'ancien flatpak (installs historiques Bazzite/SteamOS,
+# retiré de Flathub en 0.20.37) ne sert que tant que ce venv n'est pas prêt.
 # Les deux backends lisent la MÊME config : le vrai dossier vit dans l'espace
 # du compte Steam (multi-comptes) et le chemin candidat est symlinké dessus.
 _LEG_VENV="${HOME}/.local/share/skullkey-legendary/bin/legendary"
-if command -v flatpak >/dev/null 2>&1 && flatpak info com.github.derrod.legendary &>/dev/null; then
+if ! { [[ -x "${_LEG_VENV}" ]] && "${_LEG_VENV%/*}/python" -c "" >/dev/null 2>&1; } &&
+   command -v flatpak >/dev/null 2>&1 && flatpak info com.github.derrod.legendary &>/dev/null; then
     export LEGENDARY="$(command -v flatpak) run com.github.derrod.legendary"
     # flatpak force ses chemins XDG vers ~/.var/app/… (--env inopérant, même
     # piège que Vesktop dans Steamcord) → retarget dans l'app dir du flatpak.
