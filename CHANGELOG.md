@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.21.12 — 2026-12-17
+
+### Fixes
+
+- **The Quick Access panel showed an error instead of the menu on Decky 4.** Decky 4, which the Steam update of December 17 requires, no longer lists some of Steam's style names the way SkullKey looked for them. SkullKey now asks Decky for them directly, and if one is ever missing again it only loses a bit of styling.
+
+Validation: on a BC-250 in Game Mode with Decky 4.0.0, the Quick Access panel, the expanded view and the Epic, Amazon and Classics Reborn lists open without errors. Installing and launching a game was not tested again; that part did not change. Older Decky versions were not tested again.
+
+**Full changelog:** [v1.21.11...v1.21.12](https://github.com/Necrosiak/SkullKey/compare/v1.21.11...v1.21.12)
+
 ## 1.21.11 — 2026-11-10
 
 ### Fixes

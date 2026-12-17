@@ -1,4 +1,10 @@
-import { findClassModule } from 'decky-frontend-lib';
+import * as DFL from 'decky-frontend-lib';
+
+// Decky 4 no longer lists these in its class map, but exports them by name.
+// Older Deckys may only have the map. If neither knows one, an empty object
+// only loses a bit of styling: it used to crash the whole panel.
+const classes = (name: string, filter: (m: any) => boolean): any =>
+    (DFL as any)[name] ?? DFL.findClassModule?.(filter) ?? {};
 
 type SteamSpinnerClasses = Record<
     'BackgroundAnimation'
@@ -189,10 +195,10 @@ type FocusRingClasses = Record<
     string
 >;
 
-export const steamSpinnerClasses = findClassModule(m => !!m['SpinnerLoaderContainer']) as SteamSpinnerClasses;
-export const footerClasses = findClassModule(m => !!m['QuickAccessFooter']) as FooterClasses;
-export const basicAppDetailsClasses = findClassModule(m => !!m['AppDetailSectionList']) as BasicAppDetailsClasses;
-export const appActionButtonClasses = findClassModule(m => !!m['PlayButtonContainer']) as AppActionButtonClasses;
-export const libraryAssetImageClasses = findClassModule(m => !!m['LongTitles'] && !!m['GreyBackground']) as LibraryAssetImageClasses;
-export const gamepadLibraryClasses = findClassModule(m => !!m['GamepadLibrary']) as GamepadLibraryClasses;
-export const focusRingClasses = findClassModule(m => !!m['FocusRingRoot']) as FocusRingClasses;
+export const steamSpinnerClasses = classes('steamSpinnerClasses', m => !!m['SpinnerLoaderContainer']) as SteamSpinnerClasses;
+export const footerClasses = classes('footerClasses', m => !!m['QuickAccessFooter']) as FooterClasses;
+export const basicAppDetailsClasses = classes('basicAppDetailsClasses', m => !!m['AppDetailSectionList']) as BasicAppDetailsClasses;
+export const appActionButtonClasses = classes('appActionButtonClasses', m => !!m['PlayButtonContainer']) as AppActionButtonClasses;
+export const libraryAssetImageClasses = classes('libraryAssetImageClasses', m => !!m['LongTitles'] && !!m['GreyBackground']) as LibraryAssetImageClasses;
+export const gamepadLibraryClasses = classes('gamepadLibraryClasses', m => !!m['GamepadLibrary']) as GamepadLibraryClasses;
+export const focusRingClasses = classes('focusRingClasses', m => !!m['FocusRingRoot']) as FocusRingClasses;
