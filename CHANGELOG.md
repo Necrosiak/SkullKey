@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.22.2 — 2026-12-18
+
+### Fixes
+
+- **Battle.net and Ubisoft sign-in works again on stock SteamOS.** On SteamOS without the extra sign-in window, such as a Steam Deck, SkullKey sent every sign-in to Steam's browser. Battle.net and Ubisoft sign in inside their own launcher, so the sign-in stopped with "unsupported store". They now open their launcher, as they do elsewhere. Epic, GOG, Amazon, EA and Xbox are unchanged ([#15](https://github.com/Necrosiak/SkullKey/issues/15)).
+
+Validation: all tests pass, including new ones for this case. Not yet tested on a stock Steam Deck, which I don't have: on my BC-250 these two stores already took the launcher path.
+
 ## 1.22.1 — 2026-12-17
 
 ### Xbox (experimental)

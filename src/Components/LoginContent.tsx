@@ -191,7 +191,7 @@ export const LoginContent: VFC<{ serverAPI: ServerAPI; initActionSet: string; in
     };
     const login = async () => {
         try {
-            const need = await serverAPI.callPluginMethod<{}, boolean>("browser_login_needed", {});
+            const need = await serverAPI.callPluginMethod<{ actionSet: string }, boolean>("browser_login_needed", { actionSet: actionSetName });
             // Xbox: Microsoft sign-in always runs in the Steam browser.
             if (actionSetName.startsWith("Xbox") || (need.success && need.result)) {
                 if (!(await startBrowserLogin(serverAPI, actionSetName, originRoute))) {

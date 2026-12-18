@@ -17,7 +17,9 @@ class DispatchTests(unittest.IsolatedAsyncioTestCase):
         tree = ast.parse((Path(__file__).resolve().parents[1] / 'main.py').read_text(encoding='utf-8'))
         plugin = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'Plugin')
         methods = [n for n in plugin.body if isinstance(n, ast.AsyncFunctionDef) and n.name in (
-            'browser_login_start', '_browser_login_start', 'browser_login_status', 'browser_login_cancel')]
+            'browser_login_start', '_browser_login_start', 'browser_login_status', 'browser_login_cancel',
+            'browser_login_needed')]
+        funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == '_browser_login_platform']
         state = types.SimpleNamespace(start_lock=asyncio.Lock(), ea=None, task=None,
                                       state={'status': 'idle'}, _watch=AsyncMock())
         worker = types.SimpleNamespace(start=AsyncMock(return_value=result or {'ok': True, 'url': 'https://fixture.invalid/'}),
@@ -30,8 +32,9 @@ class DispatchTests(unittest.IsolatedAsyncioTestCase):
                   _ea_browser=types.SimpleNamespace(EASteamBrowser=lambda: worker),
                   _xbox_login=types.SimpleNamespace(XboxSteamBrowser=lambda **kw: worker),
                   _xbox_keyring=types.SimpleNamespace(install=Mock(return_value="present")),
-                  decky_plugin=types.SimpleNamespace(logger=Mock()), json=json, asyncio=asyncio, time=time)
-        isolated = ast.Module(body=[ast.ClassDef(name='Plugin', bases=[], keywords=[], body=methods, decorator_list=[])], type_ignores=[])
+                  decky_plugin=types.SimpleNamespace(logger=Mock(), DECKY_USER_HOME='/nonexistent'),
+                  json=json, asyncio=asyncio, time=time, os=__import__('os'))
+        isolated = ast.Module(body=funcs + [ast.ClassDef(name='Plugin', bases=[], keywords=[], body=methods, decorator_list=[])], type_ignores=[])
         exec(compile(ast.fix_missing_locations(isolated), '<rpc-contract>', 'exec'), ns)
         return ns['Plugin'], state, worker, helper
 
@@ -52,6 +55,23 @@ class DispatchTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(state.ea, worker)
         worker.start.assert_awaited_once_with()
         helper.call_script.assert_not_awaited()
+
+    async def test_client_logins_never_use_the_browser(self):
+        # SkullKey #15: Battle.net and Ubisoft sign in inside their own client.
+        plugin, *_ = self.fixture()
+        for store in ('BattleNet', 'Ubisoft'):
+            self.assertFalse(await plugin.browser_login_needed(plugin, actionSet=store + 'LoginActions'))
+            self.assertIn('unsupported', (await self.start(plugin, store))['error'])
+
+    async def test_browser_stores_still_ask_the_system(self):
+        plugin, *_ = self.fixture()
+        ns = plugin.browser_login_needed.__globals__
+        ns['asyncio'] = types.SimpleNamespace(
+            create_subprocess_exec=AsyncMock(return_value=types.SimpleNamespace(wait=AsyncMock(return_value=1))),
+            subprocess=types.SimpleNamespace(DEVNULL=None))
+        for store in ('Epic', 'GOG', 'Amazon', 'EA', 'Xbox'):
+            self.assertTrue(await plugin.browser_login_needed(plugin, actionSet=store + 'LoginActions'))
+        self.assertTrue(await plugin.browser_login_needed(plugin))
 
     async def test_regular_instance_still_works(self):
         plugin, *_ = self.fixture()

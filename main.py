@@ -729,6 +729,13 @@ BROWSER_LOGIN = {
 }
 
 
+def _browser_login_platform(actionSet):
+    """Magasin dont la connexion peut passer par le navigateur de Steam, ou None."""
+    action = Helper.get_action(actionSet, "Login") or {}
+    parts = (action.get("Command") or "").split()
+    return next((x for x in parts if x in BROWSER_LOGIN or x in ("EA", "Xbox")), None)
+
+
 class BrowserLogin:
     state = {"status": "idle"}          # idle | waiting | finishing | done | error
     task = None
@@ -1417,11 +1424,15 @@ class Plugin:
         except Exception:
             return False
 
-    async def browser_login_needed(self):
+    async def browser_login_needed(self, actionSet=None):
         """True si la fenêtre de connexion GTK/WebKit ne peut pas s'ouvrir
         (SteamOS d'origine) → l'interface passe par le navigateur de Steam.
         ~/.config/skullkey-force-browser-login force ce chemin (tests, ou si la
-        fenêtre GTK pose problème)."""
+        fenêtre GTK pose problème).
+        Battle.net et Ubisoft se connectent dans leur propre client (Proton),
+        sans navigateur : pour eux, toujours False (SkullKey #15)."""
+        if actionSet and not _browser_login_platform(actionSet):
+            return False
         if os.path.exists(os.path.join(decky_plugin.DECKY_USER_HOME, ".config",
                                        "skullkey-force-browser-login")):
             return True
@@ -1444,9 +1455,7 @@ class Plugin:
 
     async def _browser_login_start(self, actionSet):
         try:
-            action = Helper.get_action(actionSet, "Login") or {}
-            parts = (action.get("Command") or "").split()
-            platform = next((x for x in parts if x in BROWSER_LOGIN or x in ("EA", "Xbox")), None)
+            platform = _browser_login_platform(actionSet)
             if not platform:
                 return {"ok": False, "error": f"unsupported store ({actionSet})"}
             if BrowserLogin.ea is not None:

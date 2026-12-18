@@ -34,6 +34,8 @@ please say so on an [issue](https://github.com/Necrosiak/SkullKey/issues).
 
 ### [@arsaban](https://github.com/arsaban)
 
+- The Battle.net sign-in on stock SteamOS, with the logs that showed the cause
+  ([#15](https://github.com/Necrosiak/SkullKey/issues/15), v1.22.2)
 - The Genshin Impact mod-loading request, and the testing that mapped out what
   SkullKey could and could not reasonably do about third-party mod loaders
   ([#1](https://github.com/Necrosiak/SkullKey/issues/1))

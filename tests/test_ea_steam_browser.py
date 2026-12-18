@@ -236,7 +236,8 @@ class BrowserTests(unittest.IsolatedAsyncioTestCase):
         namespace = {'Helper': helper, 'BROWSER_LOGIN': {'Epic': {}, 'GOG': {}, 'Amazon': {}},
                      'BrowserLogin': state, '_ea_browser': types.SimpleNamespace(EASteamBrowser=lambda: worker),
                      'decky_plugin': types.SimpleNamespace(logger=logger)}
-        exec(compile(ast.Module(body=[method], type_ignores=[]), '<isolated-routing>', 'exec'), namespace)
+        platform = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == '_browser_login_platform')
+        exec(compile(ast.Module(body=[platform, method], type_ignores=[]), '<isolated-routing>', 'exec'), namespace)
         result = await namespace['_browser_login_start'](None, 'EALoginActions')
         self.assertTrue(result['ok'])
         helper.call_script.assert_not_awaited()
