@@ -41,13 +41,13 @@
 
 <p align="center">
   <img src="img/skullkey-epic.jpg" width="49%" alt="Epic Games library"/>
-  <img src="img/skullkey-mihoyo.jpg" width="49%" alt="miHoYo tab"/>
+  <img src="img/skullkey-minecraft.jpg" width="49%" alt="Minecraft and modpacks"/>
 </p>
 <p align="center">
   <img src="img/skullkey-classics.jpg" width="49%" alt="Classics Reborn"/>
   <img src="img/skullkey-game-details.jpg" width="49%" alt="Game details"/>
 </p>
 <p align="center">
-  <img src="img/skullkey-steam-collection.jpg" width="49%" alt="Steam collection"/>
+  <img src="img/skullkey-media.jpg" width="49%" alt="TV \& Video apps"/>
   <img src="img/skullkey-steam-game-page.jpg" width="49%" alt="Installed game in Steam"/>
 </p>
