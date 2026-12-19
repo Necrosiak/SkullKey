@@ -264,11 +264,11 @@ const GameDisplay: VFC<GameDisplayProperties> = (
                                     </ActionCard>
                                 </div>
                             )}
-                            <IconBtn color={storeTheme(initActionSet).color} onClick={actionsMenu}>
+                            <IconBtn color={storeTheme(initActionSet).color} label={t("menu_actions")} onClick={actionsMenu}>
                                 <FaSlidersH style={{ verticalAlign: 'middle' }} />
                             </IconBtn>
                             {editors.length > 0 && (
-                                <IconBtn color={storeTheme(initActionSet).color} onClick={contextMenu}>
+                                <IconBtn color={storeTheme(initActionSet).color} label={t("menu_config")} onClick={contextMenu}>
                                     <FaCog style={{ verticalAlign: 'middle' }} />
                                 </IconBtn>
                             )}

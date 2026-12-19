@@ -153,10 +153,12 @@ export function ActionCard({ color, active, disabled, center, big, onClick, chil
 }
 
 // Small square icon button (toolbar) with the same halo treatment.
-export function IconBtn({ color, disabled, onClick, children }: any) {
+export function IconBtn({ color, disabled, label, onClick, children }: any) {
     const [focused, setFocused] = useState(false);
     return (
         <Btn
+            title={label}
+            aria-label={label}
             disabled={disabled}
             onClick={onClick}
             onFocus={() => setFocused(true)}
@@ -165,7 +167,7 @@ export function IconBtn({ color, disabled, onClick, children }: any) {
             onGamepadBlur={() => setFocused(false)}
             noFocusRing
             style={{
-                width: 48, minWidth: 48, padding: 0, margin: 0, minHeight: 40, boxSizing: "border-box",
+                width: 48, minWidth: 48, padding: 0, margin: 0, minHeight: 40, height: "auto", boxSizing: "border-box",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 borderRadius: 8, color: "#fff",
                 background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.1)",

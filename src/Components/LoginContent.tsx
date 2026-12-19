@@ -312,20 +312,20 @@ export const LoginContent: VFC<{ serverAPI: ServerAPI; initActionSet: string; in
                         </svg>
                         {isLoggedIn ? <>{t('connected')} <b>{status.Username}</b></> : t('not_connected')}
                     </DialogLabel>
-                    <div style={{ width: 130 }}>
+                    <div style={{ width: 130, alignSelf: "stretch", display: "flex" }}>
                         <ActionCard color={theme.color} active={!isLoggedIn} onClick={isLoggedIn ? logout : login}>
                             {isLoggedIn ? t('logout') : t('login')}
                         </ActionCard>
                     </div>
                     {isLoggedIn && canSwitch && (
-                        <div style={{ width: 150 }}>
+                        <div style={{ width: 150, alignSelf: "stretch", display: "flex" }}>
                             <ActionCard color={theme.color} onClick={() => openSwitch(status.Username)}>
                                 {t('switch_account')}
                             </ActionCard>
                         </div>
                     )}
                     {removeInfo && (
-                        <div style={{ width: 130 }}>
+                        <div style={{ width: 130, alignSelf: "stretch", display: "flex" }}>
                             <ActionCard color="#c0392b" onClick={askRemoveClient}>
                                 {t('remove_client')}
                             </ActionCard>
@@ -343,7 +343,7 @@ export const LoginContent: VFC<{ serverAPI: ServerAPI; initActionSet: string; in
 
     // Ligne horizontale pour la manette : Déconnexion ⇄ Changer de compte.
     return (
-        <Focusable flow-children="horizontal" className="sk-card sk-ui" style={{
+        <Focusable flow-children="row" navEntryPreferPosition={2} className="sk-card sk-ui" style={{
             ...CARD, display: "flex", minHeight: '40px', alignItems: 'center', gap: 10, padding: '8px 10px',
         }}>
             {innerElement}

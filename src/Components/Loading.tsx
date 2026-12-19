@@ -8,8 +8,9 @@ export const Loading: VFC = () => {
     return (
         <>
             <style>{`
-                .${spinnerContainer} .${steamSpinnerClasses.ContainerBackground} {
-                    background: unset;
+                /* Steam dropped the class of this black background: no class name here. */
+                .${spinnerContainer} > div {
+                    background: transparent !important;
                 }
                 .${quickAccessMenuClasses.TabGroupPanel} .spinner-container {
                     position: absolute;

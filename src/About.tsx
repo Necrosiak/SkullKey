@@ -277,9 +277,9 @@ const ProtonSection: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
     return (
         <Section title={t("sec_proton")} color="#b57bd0" icon={FaCube}>
             <Hint>{t("proton_valve_desc")}</Hint>
-            <Focusable style={{ display: "flex", gap: 6, flexWrap: "wrap" }} flow-children="row">
+            <Focusable style={{ display: "flex", gap: 6, flexWrap: "wrap" }} flow-children="row" navEntryPreferPosition={2}>
                 {valveApps().map((a: any) => (
-                    <div key={a.appid} style={{ flex: "1 1 45%" }}>
+                    <div key={a.appid} style={{ flex: "1 1 45%", display: "flex" }}>
                         <ActionCard color="#9b59b6" disabled={valveInstalled(a.appid)} onClick={() => {
                             SteamClient.Installs.OpenInstallWizard([a.appid]);
                         }}>
@@ -372,14 +372,14 @@ const DependenciesTab: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
         <div>
             <Section title={t("sec_deps")} color="#4caf50" icon={FaDownload}>
                 <Hint>{t("deps_desc")}</Hint>
-                <Focusable style={{ display: "flex", gap: 6 }} flow-children="row">
-                    <div style={{ flex: 1 }}>
+                <Focusable style={{ display: "flex", gap: 6 }} flow-children="row" navEntryPreferPosition={2}>
+                    <div style={{ flex: 1, display: "flex" }}>
                         <ActionCard color="#4caf50" disabled={isInstalling} onClick={() => sendAction("install_dependencies")}>
                             <FaDownload size={12} />
                             <span>{isInstalling ? t("btn_working") : t("btn_install")}</span>
                         </ActionCard>
                     </div>
-                    <div style={{ flex: 1 }}>
+                    <div style={{ flex: 1, display: "flex" }}>
                         <ActionCard color="#67a3ff" disabled={reloading} onClick={async () => {
                             setReloading(true);
                             await serverAPI.callPluginMethod("reload", {});
@@ -389,7 +389,7 @@ const DependenciesTab: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
                             <span>{reloading ? t("btn_reloading") : t("btn_reload")}</span>
                         </ActionCard>
                     </div>
-                    <div style={{ flex: 1 }}>
+                    <div style={{ flex: 1, display: "flex" }}>
                         <ActionCard color="#f44336" disabled={isInstalling} onClick={() =>
                             showModal(<ConfirmModal strTitle={t("confirm")} strDescription={t("uninstall_deps_q")}
                                 onOK={() => sendAction("uninstall_dependencies")} />)
@@ -414,8 +414,8 @@ const DependenciesTab: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
             <ProtonSection serverAPI={serverAPI} />
             <Section title={t("sec_anticheat")} color="#ff9800" icon={FaShieldAlt}>
                 <Hint>{t("anticheat_desc")}</Hint>
-                <Focusable style={{ display: "flex", gap: 6 }} flow-children="row">
-                    <div style={{ flex: 1 }}>
+                <Focusable style={{ display: "flex", gap: 6 }} flow-children="row" navEntryPreferPosition={2}>
+                    <div style={{ flex: 1, display: "flex" }}>
                         <ActionCard color="#ff9800" disabled={isRuntimeInstalled("Proton EasyAntiCheat Runtime")} onClick={() => {
                             SteamClient.Installs.OpenInstallWizard([getRuntimeId("Proton EasyAntiCheat Runtime")]);
                         }}>
@@ -423,7 +423,7 @@ const DependenciesTab: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
                             <span>{isRuntimeInstalled("Proton EasyAntiCheat Runtime") ? "EasyAntiCheat ✓" : "EasyAntiCheat"}</span>
                         </ActionCard>
                     </div>
-                    <div style={{ flex: 1 }}>
+                    <div style={{ flex: 1, display: "flex" }}>
                         <ActionCard color="#ff9800" disabled={isRuntimeInstalled("Proton BattlEye Runtime")} onClick={() => {
                             SteamClient.Installs.OpenInstallWizard([getRuntimeId("Proton BattlEye Runtime")]);
                         }}>
@@ -450,14 +450,14 @@ const AboutTab: VFC = () => (
                 </div>
             </Section>
             <Section title={t("sec_project")} color="#67a3ff" icon={FaCode}>
-                <Focusable style={{ display: "flex", gap: 6, alignItems: "center" }} flow-children="row">
-                    <div style={{ flex: 1 }}>
+                <Focusable style={{ display: "flex", gap: 6 }} flow-children="row" navEntryPreferPosition={2}>
+                    <div style={{ flex: 1, display: "flex" }}>
                         <ActionCard color="#67a3ff" center={false} onClick={() => Navigation.NavigateToExternalWeb(GITHUB_URL)}>
                             <SiGithub size={13} />
                             <span style={{ flex: 1, textAlign: "left" }}>{t("github_line", { repo: "Necrosiak/SkullKey" })}</span>
                         </ActionCard>
                     </div>
-                    <div style={{ width: 52 }}>
+                    <div style={{ width: 52, display: "flex" }}>
                         <ActionCard color="#67a3ff" onClick={() => showQrModal(GITHUB_URL)}>
                             <HiOutlineQrCode size={14} />
                         </ActionCard>

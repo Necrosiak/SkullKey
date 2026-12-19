@@ -126,7 +126,7 @@ export const InstalledGamesPage: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI })
                 return (
                     <Section key={platform.ActionId} title={tabLabel(platform.Title)} color={theme.color} icon={theme.icon}>
                         {games.map(game => (
-                            <Focusable key={game.shortname} flow-children="horizontal"
+                            <Focusable key={game.shortname} flow-children="row"
                                 // Up/down keeps the same column (Delete -> Delete) instead of
                                 // landing on the first button of the next row.
                                 navEntryPreferPosition={2}
@@ -184,7 +184,7 @@ const SgdbKey: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
         <Section title={t("sgdb_title")} color="#7fa6f5" icon={FaImage}>
             <Hint>{t("sgdb_desc")}</Hint>
             <div style={{ fontSize: 13, marginBottom: 6 }}>{has ? "\u2713 " + t("sgdb_has") : t("sgdb_none")}</div>
-            <Focusable flow-children="horizontal" style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <Focusable flow-children="row" navEntryPreferPosition={2} style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
                 <div style={{ flex: 1 }}>
                     <TextField bIsPassword value={value} onChange={(e: any) => setValue(e.target.value)} />
                 </div>
@@ -239,7 +239,7 @@ export const FreeGamesPage: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
     const label = (k: string) => data.stores.find(s => s.key === k)?.label || k;
     const offers = (now: boolean) => data.offers.filter(o => o.now === now && data.enabled.includes(o.store));
     const list = (items: FreeOffer[]) => items.map(o => (
-        <Focusable key={o.id} flow-children="horizontal" style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 0" }}>
+        <Focusable key={o.id} flow-children="row" navEntryPreferPosition={2} style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 0" }}>
             <span style={{ width: 22, display: "inline-flex", justifyContent: "center", color: storeTheme(o.store).color }}>
                 {(() => { const I = storeTheme(o.store).icon; return I ? <I size={16} /> : null; })()}
             </span>

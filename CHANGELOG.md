@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.23.0 — 2026-12-19
+
+### New
+
+- **The expanded view shares its frame with Steamcord and BoneCast**: same sidebar, spacing and buttons. Each store keeps its own color ([Steamcord #146](https://github.com/Necrosiak/Steamcord/issues/146)).
+
+### Fixes
+
+- **Up and down keep your column.** Moving from one row of buttons to another could go back to the last button used in that row. This covers the store toolbar, the sign-in card, the Xbox filters, the settings, the free games and the dependencies.
+- **No more black rectangle while a store loads.** Steam changed the internal name our style relied on.
+- **The icon buttons of a store have a name** for screen readers: actions, downloads, configuration and store.
+
+Validation: all tests pass, including a new one for the rows. On a BC-250 in Game Mode, the quick menu and the expanded view were measured in the nine languages, also at the size of a Steam Deck screen: nothing leaves the window. The columns were checked with Steam's own navigation, driven by a script. Installing and starting games did not change and was not tested again. Not tested: a real Steam Deck, a real controller on the new frame, a screen reader.
+
 ## 1.22.2 — 2026-12-18
 
 ### Fixes

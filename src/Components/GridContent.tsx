@@ -163,7 +163,7 @@ export const GridContent: VFC<GridContentProps> = ({ content, serverAPI, initAct
                     padding-top: 15px;
                 }
             `}</style>
-            <Focusable style={{ display: "flex", gap: '8px', alignItems: 'center' }}>
+            <Focusable flow-children="row" navEntryPreferPosition={2} style={{ display: "flex", gap: '8px', alignItems: 'stretch' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                     <TextField
                         placeholder={t("search")}
@@ -180,17 +180,17 @@ export const GridContent: VFC<GridContentProps> = ({ content, serverAPI, initAct
                         {t("disks_add_button")}
                     </Pill>
                 )}
-                <IconBtn color={storeTheme(initActionSet).color} onClick={actionsMenu} disabled={!scriptActions}>
+                <IconBtn color={storeTheme(initActionSet).color} label={t("menu_actions")} onClick={actionsMenu} disabled={!scriptActions}>
                     <FaSlidersH style={{ verticalAlign: 'middle' }} />
                 </IconBtn>
                 {/* Steam's Downloads page, where SkullKey's queue is shown on top */}
-                <IconBtn color={storeTheme(initActionSet).color} onClick={() => {
+                <IconBtn color={storeTheme(initActionSet).color} label={t("dl_title")} onClick={() => {
                     Navigation.CloseSideMenus();
                     Navigation.Navigate("/skullkey-downloads");
                 }}>
                     <FaDownload style={{ verticalAlign: 'middle' }} />
                 </IconBtn>
-                {hasTabConfig && <IconBtn color={storeTheme(initActionSet).color} onClick={() => showModal(
+                {hasTabConfig && <IconBtn color={storeTheme(initActionSet).color} label={t("menu_config")} onClick={() => showModal(
                     <ConfEditor
                         serverAPI={serverAPI}
                         initActionSet={initActionSet}
@@ -202,7 +202,7 @@ export const GridContent: VFC<GridContentProps> = ({ content, serverAPI, initAct
                     <FaCog style={{ verticalAlign: 'middle' }} />
                 </IconBtn>}
                 {content.storeURL &&
-                    <IconBtn color={storeTheme(initActionSet).color} onClick={() => {
+                    <IconBtn color={storeTheme(initActionSet).color} label={t("open_store")} onClick={() => {
                         if (content.storeURL)
                             Navigation.NavigateToExternalWeb(content.storeURL);
                     }}>
@@ -215,7 +215,7 @@ export const GridContent: VFC<GridContentProps> = ({ content, serverAPI, initAct
                 </div>
             )}
             {initActionSet === "XboxActions" && (
-                <Focusable flow-children="horizontal" className="sk-card sk-ui"
+                <Focusable flow-children="row" navEntryPreferPosition={2} className="sk-card sk-ui"
                     style={{ ...CARD, display: "flex", gap: 3, padding: 3, marginTop: 12, flexWrap: "wrap" }}>
                     {(["", "owned", "gamepass", "free", "installed", "unsupported"] as const).map(key => (
                         <Pill key={key || "all"} active={accessFilter === key} color={storeTheme(initActionSet).color}

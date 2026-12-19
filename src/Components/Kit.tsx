@@ -15,10 +15,12 @@ export const MUTED = "var(--sk-muted, rgba(255,255,255,0.65))";
 // Steam renames its classes on updates: read them, and a missing one only
 // leaves Steam's own look.
 function css(): string {
-    const cls = (map: any, key: string) => (map?.[key] ? "." + map[key] : ".sk-absent");
+    // Steam sometimes gives two names ("A- B-"): one is enough, both together made an invalid rule.
+    const cls = (map: any, key: string) => (map?.[key] ? "." + String(map[key]).trim().split(/\s+/)[0] : ".sk-absent");
     const field = cls(gamepadDialogClasses, "Field"), section = cls(quickAccessControlsClasses, "PanelSection");
     return `
 .sk-ui ${section}${section} { margin-top: 0; margin-bottom: 10px; padding-top: 0; padding-bottom: 0; }
+.necro-expanded-body .sk-ui ${section}${section} { padding-left: 0; padding-right: 0; }
 .sk-wide { --sk-fs: 15px; --sk-fs2: 12.5px; }
 .sk-text ${field}${field}${field} { padding: 0; margin: 0; background: transparent; }
 .sk-text ${field}${field}${field}::after { display: none; }

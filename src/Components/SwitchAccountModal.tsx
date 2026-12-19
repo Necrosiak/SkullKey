@@ -47,7 +47,7 @@ export const SwitchAccountModal: VFC<{
             <div style={{ opacity: 0.75, marginBottom: 14 }}>{t("switch_desc")}</div>
             <Focusable style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {names.map(name => (
-                    <Focusable key={name} style={{ display: "flex", gap: 8 }} flow-children="horizontal">
+                    <Focusable key={name} style={{ display: "flex", gap: 8 }} flow-children="row" navEntryPreferPosition={2}>
                         <DialogButton style={{ flex: 1 }} disabled={busy} onClick={() => pick(name)}>{name}</DialogButton>
                         <DialogButton style={{ width: 120, minWidth: 0 }} disabled={busy} onClick={() => forget(name)}>{t("switch_forget")}</DialogButton>
                     </Focusable>

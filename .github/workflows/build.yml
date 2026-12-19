@@ -36,6 +36,7 @@ jobs:
           node tests/steam-menu-lifecycle.test.cjs
           node --test tests/test-menu-entry-toggle.cjs
           node tests/deferred-view.test.cjs
+          node tests/test-ui-rows.cjs
 
       - name: Build plugin
         run: pnpm run build

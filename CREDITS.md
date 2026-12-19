@@ -74,3 +74,8 @@ please say so on an [issue](https://github.com/Necrosiak/SkullKey/issues).
   ([#10](https://github.com/Necrosiak/SkullKey/issues/10), v1.21.1 and v1.21.2)
 - The fix for the menu that no longer opened in 1.21.1
   ([#13](https://github.com/Necrosiak/SkullKey/pull/13), v1.21.2)
+
+### [@numeraltrace](https://github.com/numeraltrace)
+
+- The idea of one frame for the expanded view of every plugin
+  ([Steamcord #146](https://github.com/Necrosiak/Steamcord/issues/146), v1.23.0)
