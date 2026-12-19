@@ -109,13 +109,12 @@ async def _auto_update_check():
         global _PENDING_UPDATE
         res = await updater.apply(info["url"])
         if res.get("ok"):
-            if updater.restart_loader():
-                return
-            # Refused: plugin_loader is a system unit and this plugin is not
-            # root, so polkit asks for an authentication nobody can give here
-            # (measured 2026-09-22). The files are in place; the code is not.
-            decky_plugin.logger.info(f"[updater] {info['latest']} written to disk; loader restart "
-                "refused (plugin is not root) — active at next Steam start")
+            # ⛔ Never restart plugin_loader from here: it stops EVERY plugin, and
+            # a BoneCast live or a Steamcord call with them. We do not reload
+            # ourselves either, a game may be downloading: the frontend says the
+            # update becomes active at the next Steam start.
+            decky_plugin.logger.info(f"[updater] {info['latest']} written to disk; "
+                "active at next Steam start")
             _PENDING_UPDATE = {"version": info["latest"], "reload": True}
             return
         # Failed: say so, instead of leaving someone on a stale version without
@@ -129,7 +128,7 @@ async def _auto_update_check():
         decky_plugin.logger.error(f"[updater] auto-check error: {e}")
 
 
-# Failure notice parked by _auto_update_check, taken by the frontend that notifies.
+# Parked by _auto_update_check, taken by the frontend: update installed, or failed.
 _PENDING_UPDATE = None
 
 
@@ -1043,9 +1042,8 @@ class Plugin:
     async def apply_update(self, url):
         res = await updater.apply(url)
         # Writing the files is not loading them. The frontend takes it from
-        # here: it asks the loader to re-import THIS plugin. We no longer
-        # restart plugin_loader from the backend — it is not allowed to (see
-        # restart_loader) and it would bounce every plugin for nothing.
+        # here: it asks the loader to re-import THIS plugin. Restarting
+        # plugin_loader from the backend would stop every other plugin.
         return res
 
     async def take_pending_update(self):

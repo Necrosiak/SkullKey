@@ -39,9 +39,9 @@ const freeStoreLabel = (key: string) => FREE_STORES[key] || key;
 // runs: files written, plugin never reloaded, and an "update in progress" modal
 // frozen across the Steam UI. Measured on 2026-09-13 on BC250-Toolkit.
 const UPDATE_POLL_MS = 5000;
-const UPDATE_POLL_TRIES = 36; // 3 minutes, enough for a cold Game Mode boot
+const UPDATE_POLL_TRIES = 96; // 8 minutes: the backend retries a missing network for 5
 
-async function reportFailedUpdate(serverApi: ServerAPI) {
+async function reportAutoUpdate(serverApi: ServerAPI) {
   for (let i = 0; i < UPDATE_POLL_TRIES; i++) {
     let notice: any = null;
     try {
@@ -53,9 +53,12 @@ async function reportFailedUpdate(serverApi: ServerAPI) {
     if (notice?.version) {
       notify({
         title: "SkullKey",
-        body: `Update ${notice.version} could not be installed automatically. `
+        // Written but not loaded yet is not a failure: say which one it is.
+        body: notice.reload
+          ? `Update ${notice.version} installed — it becomes active the next time Steam starts.`
+          : `Update ${notice.version} could not be installed automatically. `
             + "Install it from Decky → Developer → Install plugin from URL.",
-        clickKey: `update-failed:${notice.version}`,
+        clickKey: `update-${notice.reload ? "installed" : "failed"}:${notice.version}`,
         onClick: () => {
           Navigation.CloseSideMenus();
           Navigation.Navigate("/about-skullkey");
@@ -74,7 +77,7 @@ export default definePlugin((serverApi: ServerAPI) => {
   window.addEventListener(EXPANDED_EVENT, openExpanded);
   const removeMenu = patchMenu(serverApi as any);
 
-  reportFailedUpdate(serverApi);
+  reportAutoUpdate(serverApi);
   let checkingPorts = false;
   let disposed = false;
   const checkPortUpdates = async () => {

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.23.1 — 2026-12-19
+
+### Fixes
+
+- **No more false failure message after an automatic update.** SkullKey asked you to install the update by hand when it was already installed. It now says that the update becomes active the next time Steam starts. 1.23.0 may still show the old message once, when it installs this version.
+- On a slow connection at startup, SkullKey waits long enough to tell you the result of the update.
+- An automatic update never asks to restart the whole Decky Loader any more, which would stop the other plugins.
+
+Validation: all tests pass, including new ones for the automatic update. The message was checked on a BC-250 with a simulated update.
+
 ## 1.23.0 — 2026-12-19
 
 ### New
