@@ -21,7 +21,7 @@ class FakeUpdater:
         return {"update_available": self.available, "latest": "v9.9.9",
                 "current": "0.0.1", "url": "x"}
 
-    async def apply(self, _url):
+    async def apply(self):
         self.applied += 1
         return self.result
 

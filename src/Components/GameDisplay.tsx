@@ -28,6 +28,7 @@ import { ScrollableWindow } from '../ScrollableWindow';
 import { appActionButtonClasses, basicAppDetailsClasses } from '../staticClasses';
 import { executeAction } from '../Utils/executeAction';
 import { ActionCard, IconBtn, storeTheme } from './Styled';
+import { safeHtml } from '../safeHtml';
 import { currentLocale, t } from '../i18n';
 import { localizeUnits } from '../Utils/units';
 import { FaPlay, FaDownload, FaTimes, FaSync } from 'react-icons/fa';
@@ -279,8 +280,7 @@ const GameDisplay: VFC<GameDisplayProperties> = (
                     <ScrollableWindow height='100%' onCancel={closeModal} {...focusableProps}>
                         <div
                             style={{ paddingRight: '10px', whiteSpace: 'pre-wrap' }}
-                            dangerouslySetInnerHTML={{ __html: description }}
-                        />
+                        >{safeHtml(description)}</div>
                         {steamClientID && (<div style={{ marginTop: '20px' }}>
                             Steam Client ID: {steamClientID}
                         </div>)}

@@ -5,6 +5,10 @@
 # we clone, patch and install from the local copy.
 VENV="${HOME}/.local/share/skullkey-nile"
 NILE_REPO="https://github.com/imLinguin/nile"
+# nile v1.2.0. Never "the latest" (#17): since 2026-10-29 it misses one of its
+# own files and does not start.
+NILE_COMMIT="1ed408ab51709e294034be7b1662288da840ff7f"
+REQUIREMENTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/requirements.txt"
 
 # Auto-détection du python pour builder le venv, SELON L'OS (cf GOG) :
 # Homebrew sur Bazzite/SteamOS (python système sans headers), sinon python
@@ -42,7 +46,7 @@ function uninstall() {
 # anything, while bin/pip still exists — so a plain "is it there" test never
 # rebuilt it, and reinstalling the dependencies changed nothing.
 venv_healthy() {
-    "${VENV}/bin/python" -c "import nile" >/dev/null 2>&1
+    "${VENV}/bin/python" -c "import nile.cli" >/dev/null 2>&1
 }
 
 function install() {
@@ -59,12 +63,18 @@ function install() {
     if [ ! -x "${VENV}/bin/pip" ]; then
         "${PY}" -m venv "${VENV}"
     fi
-    "${VENV}/bin/pip" install --upgrade setuptools wheel requests protobuf pycryptodome zstandard json5 platformdirs
+    "${VENV}/bin/pip" install --require-hashes -r "${REQUIREMENTS}" || return 1
     TMP_SRC=$(mktemp -d)
-    git clone --depth 1 "${NILE_REPO}" "${TMP_SRC}/nile"
+    if ! { git init -q "${TMP_SRC}/nile" &&
+           git -C "${TMP_SRC}/nile" fetch -q --depth 1 "${NILE_REPO}" "${NILE_COMMIT}" &&
+           git -C "${TMP_SRC}/nile" checkout -q "${NILE_COMMIT}"; }; then
+        echo "ERROR: could not download nile"
+        rm -rf "${TMP_SRC}"
+        return 1
+    fi
     grep -q "tool.setuptools.packages" "${TMP_SRC}/nile/pyproject.toml" || \
         printf '\n[tool.setuptools.packages.find]\ninclude = ["nile*"]\n' >> "${TMP_SRC}/nile/pyproject.toml"
-    CC=gcc "${VENV}/bin/pip" install --upgrade --no-build-isolation "${TMP_SRC}/nile"
+    CC=gcc "${VENV}/bin/pip" install --force-reinstall --no-build-isolation --no-deps "${TMP_SRC}/nile"
     rm -rf "${TMP_SRC}"
     "${VENV}/bin/nile" --version && echo "nile installed OK"
 }

@@ -75,7 +75,7 @@ const UpdateSection: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
         // itself. On failure the backend returns {ok:false, error}: show it
         // instead of hanging on "updating…" forever.
         try {
-            const r = await serverAPI.callPluginMethod<{ url: string }, any>("apply_update", { url: updUrl });
+            const r = await serverAPI.callPluginMethod<{}, any>("apply_update", {});
             const res: any = r?.result;
             if (!(res === true || res?.ok)) {
                 setUpdating(false);
@@ -327,9 +327,9 @@ const DependenciesTab: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
     const socket = useRef<WebSocket | null>(null);
 
     useEffect(() => {
-        serverAPI.callPluginMethod<{}, Number>("get_websocket_port", {}).then((port) => {
-            const address = "ws://localhost:" + port.result + "/ws";
-            socket.current = new WebSocket(address);
+        serverAPI.callPluginMethod<{}, string>("get_websocket_address", {}).then((address) => {
+            if (!address.success) return;
+            socket.current = new WebSocket(address.result);
             socket.current.onmessage = (event) => {
                 const message = JSON.parse(event.data);
                 setOutput((prev) => prev + message.data + "\n");

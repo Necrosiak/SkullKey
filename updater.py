@@ -8,12 +8,14 @@ Network/disk work runs in a thread executor so the asyncio loop never blocks.
 """
 
 import asyncio
+import hashlib
 import json
 import os
 import shutil
 import ssl
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -95,15 +97,71 @@ def _fetch_latest_blocking() -> dict:
         rel = json.loads(resp.read().decode("utf-8"))
 
     tag = rel.get("tag_name") or rel.get("name") or ""
-    download_url = ""
+    download_url = digest = ""
     for asset in rel.get("assets", []):
         name = (asset.get("name") or "").lower()
         if name.endswith(".zip"):
             download_url = asset.get("browser_download_url", "")
+            digest = asset.get("digest") or ""
             break
-    if not download_url:
-        download_url = rel.get("zipball_url", "")
-    return {"tag": tag, "url": download_url, "notes": rel.get("body", "") or ""}
+    return {"tag": tag, "url": download_url, "digest": digest, "notes": rel.get("body", "") or ""}
+
+
+# An update only ever comes from this repository's releases (#17).
+_DOWNLOAD_PREFIX = f"https://github.com/{GITHUB_REPO}/releases/download/"
+_MAX_DOWNLOAD = 64 * 2 ** 20        # a real one: 1 MB
+_MAX_UNPACKED = 256 * 2 ** 20
+_MAX_FILES = 5000
+
+
+def _allowed(url: str) -> bool:
+    """GitHub itself, or the storage it redirects its release files to."""
+    try:
+        parts = urllib.parse.urlsplit(url)
+        host = parts.hostname or ""
+        return (parts.scheme == "https" and parts.port in (None, 443) and not parts.username
+                and (host == "github.com" or host.endswith(".githubusercontent.com")))
+    except ValueError:
+        return False
+
+
+class _GitHubOnly(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not _allowed(newurl):
+            raise RuntimeError("the download was redirected outside GitHub")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _download(url: str, digest: str, dest: Path) -> None:
+    """Fetch a release file and check it against the SHA-256 GitHub publishes."""
+    if not url.startswith(_DOWNLOAD_PREFIX) or not _allowed(url):
+        raise RuntimeError("this is not a release of this plugin")
+    if not digest.startswith("sha256:"):
+        raise RuntimeError("GitHub gave no checksum for this release")
+    opener = urllib.request.build_opener(
+        urllib.request.HTTPSHandler(context=_ssl_context()), _GitHubOnly())
+    req = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
+    h, size = hashlib.sha256(), 0
+    with opener.open(req, timeout=120) as resp, open(dest, "wb") as f:
+        while chunk := resp.read(1 << 16):
+            size += len(chunk)
+            if size > _MAX_DOWNLOAD:
+                raise RuntimeError("the download is too large")
+            h.update(chunk)
+            f.write(chunk)
+    if h.hexdigest() != digest[len("sha256:"):].lower():
+        raise RuntimeError("checksum mismatch, nothing was installed")
+
+
+def _unpack(zip_path: Path, dest: Path) -> None:
+    with zipfile.ZipFile(zip_path) as z:
+        infos = z.infolist()
+        if len(infos) > _MAX_FILES or sum(i.file_size for i in infos) > _MAX_UNPACKED:
+            raise RuntimeError("the archive is too large")
+        for i in infos:
+            if i.filename.startswith("/") or ".." in i.filename.replace("\\", "/").split("/"):
+                raise RuntimeError(f"unsafe path in archive: {i.filename}")
+        z.extractall(dest)
 
 
 async def check() -> dict:
@@ -191,17 +249,17 @@ def _survey(root: Path, plugin_dir: Path):
     return hard, soft
 
 
-def _apply_blocking(url: str) -> None:
+def _apply_blocking() -> None:
+    latest = _fetch_latest_blocking()
+    if _parse_version(latest["tag"]) <= _parse_version(get_current_version()):
+        raise RuntimeError("no newer version")
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         zip_path = tmp / "update.zip"
-        req = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
-        with urllib.request.urlopen(req, timeout=120, context=_ssl_context()) as resp, open(zip_path, "wb") as f:
-            shutil.copyfileobj(resp, f)
+        _download(latest["url"], latest["digest"], zip_path)
 
         extract_dir = tmp / "x"
-        with zipfile.ZipFile(zip_path) as z:
-            z.extractall(extract_dir)
+        _unpack(zip_path, extract_dir)
 
         root = _content_root(extract_dir)
 
@@ -281,15 +339,13 @@ def _replace_file(src: Path, dst: Path) -> None:
         os.chmod(dst, 0o755)
 
 
-async def apply(url: str) -> dict:
+async def apply() -> dict:
     """{"ok": True} ou {"ok": False, "error": "…"} — l'erreur remonte au QAM
     (avant, un échec — ex. Permission denied sur une install root-owned —
     laissait le bouton bloqué sur « installation » pour toujours)."""
-    if not url:
-        return {"ok": False, "error": "no url"}
     try:
         loop = asyncio.get_running_loop()
-        await loop.run_in_executor(None, _apply_blocking, url)
+        await loop.run_in_executor(None, _apply_blocking)
         logger.info("[updater] update unpacked")
         return {"ok": True}
     except PermissionError as e:

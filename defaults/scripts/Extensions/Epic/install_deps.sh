@@ -13,6 +13,8 @@ LEGACY_FLATPAK="com.github.derrod.legendary"
 # version obtenue : un Python trop ancien ne relance pas pip à chaque démarrage.
 LEGENDARY_VERSION="0.21.1"
 MARKER="${VENV}/skullkey-version"
+# À régénérer avec LEGENDARY_VERSION : versions exactes et empreintes.
+REQUIREMENTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/requirements.txt"
 
 # Auto-détection du python pour builder le venv, SELON L'OS (cf GOG/Amazon) :
 # Homebrew sur Bazzite/SteamOS (python système sans headers), sinon python
@@ -83,7 +85,7 @@ function install() {
         if [ ! -x "${VENV}/bin/pip" ]; then
             "${PY}" -m venv "${VENV}"
         fi
-        if "${VENV}/bin/pip" install --upgrade legendary-gl && "${VENV}/bin/legendary" --version; then
+        if "${VENV}/bin/pip" install --require-hashes -r "${REQUIREMENTS}" && "${VENV}/bin/legendary" --version; then
             echo "${LEGENDARY_VERSION}" > "${MARKER}"
             echo "legendary installed OK"
         fi

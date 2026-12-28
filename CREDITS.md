@@ -79,3 +79,5 @@ please say so on an [issue](https://github.com/Necrosiak/SkullKey/issues).
 
 - The idea of one frame for the expanded view of every plugin
   ([Steamcord #146](https://github.com/Necrosiak/Steamcord/issues/146), v1.23.0)
+- The security review behind 1.23.2
+  ([#17](https://github.com/Necrosiak/SkullKey/issues/17), v1.23.2)

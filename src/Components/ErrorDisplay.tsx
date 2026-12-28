@@ -1,5 +1,6 @@
 import { ContentError } from "../Types/Types";
 import { t } from "../i18n";
+import { safeHtml } from "../safeHtml";
 
 const bytes = (n?: number) => {
     const gb = (n || 0) / 2 ** 30;
@@ -27,7 +28,7 @@ export const ErrorDisplay = ({ error }: { error: ContentError; }) => {
             {details && (
                 <div style={{ marginTop: "10px", fontSize: "0.85em", opacity: 0.7 }}>
                     <div>{t("err_details")}</div>
-                    <div dangerouslySetInnerHTML={{ __html: details }}></div>
+                    <div>{safeHtml(details)}</div>
                 </div>
             )}
             {error.LogPath && (

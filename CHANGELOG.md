@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.23.2 — 2026-12-28
+
+A security release, after the review by [@numeraltrace](https://github.com/numeraltrace) ([#17](https://github.com/Necrosiak/SkullKey/issues/17)). Nothing shows that any of this was ever used against anyone.
+
+### Security
+
+- **A web page can no longer reach SkullKey.** The page that installs the store tools uses a local port that accepted any connection. A web page open on the same machine could have installed or removed those tools. It now only accepts Steam's interface, with a key that changes at every start.
+- **Sign-in codes stay out of the log.** The code received from Epic or Amazon was written to SkullKey's log. These codes work once and for a short time, but look at an old log before you share it.
+- **Text from the stores can no longer run code in Steam.** Game descriptions and error details keep their simple formatting, and everything else is dropped.
+- **Proton builds are unpacked safely.** An archive can no longer write outside its folder, and a failed install leaves nothing behind.
+- **Updates only come from this repository**, and are checked against the SHA-256 published by GitHub.
+- **Fixed versions for the Epic and Amazon tools**, with a checksum for every Python package. The build tools are fixed too, and the release no longer contains Python cache files.
+
+### Fixes
+
+- **The Amazon tools install again.** Since the end of October, the latest code of nile misses one of its own files and does not start. SkullKey now installs nile 1.2.0, and repairs a broken install at the next start.
+
+Validation: all tests pass, with new ones for each point. On a BC-250 in Game Mode, the local port answers Steam's interface and refuses another website or a missing key, and hostile HTML ran nothing in Steam's interface. A full GE-Proton build was packed again, then unpacked with the new code: the result is identical. The Epic and Amazon tools were installed from scratch on Bazzite and CachyOS, and a broken Amazon install was repaired. Not tested: a new sign-in to a store, an install from the dependencies page, SteamOS, Python 3.10.
+
 ## 1.23.1 — 2026-12-19
 
 ### Fixes

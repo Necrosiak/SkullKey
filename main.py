@@ -1,6 +1,8 @@
 import asyncio
 import os
 import json
+import re
+import secrets
 import subprocess
 import sys
 import time
@@ -107,7 +109,7 @@ async def _auto_update_check():
         # plugin never reloaded, and a frozen modal across the Steam UI.
         # Measured here on 2026-09-13.
         global _PENDING_UPDATE
-        res = await updater.apply(info["url"])
+        res = await updater.apply()
         if res.get("ok"):
             # ⛔ Never restart plugin_loader from here: it stops EVERY plugin, and
             # a BoneCast live or a Steamcord call with them. We do not reload
@@ -253,8 +255,29 @@ async def _games_autoupdate():
         decky_plugin.logger.error(f"[gamesupd] error: {e}")
 
 
+_SECRET_WORD = re.compile(r"login|auth|register|passw|token|secret", re.I)
+_SECRET_VALUE = re.compile(
+    r"""((?:code|token|passw(?:or)?d|secret|cookie|authorization\w*)["']?\s*[=:]\s*["']?)[^\s"'&,}]+""", re.I)
+
+
+def _redact(text):
+    """What may be written to the log (#17). Players share their logs, and a
+    sign-in passes its code as an argument: everything after a word about
+    signing in is hidden, and so is the value of any code, token or password."""
+    words = str(text).split(" ")
+    for i, word in enumerate(words[:-1]):
+        if _SECRET_WORD.search(word):
+            words = words[:i + 1] + ["[hidden]"]
+            break
+    return _SECRET_VALUE.sub(r"\1[hidden]", " ".join(words))
+
+
 class Helper:
     websocket_port = 8765
+    # Any page open on this machine can reach a local port (#17): only the
+    # Steam interface, holding this session's key, may use ours.
+    websocket_token = secrets.token_urlsafe(32)
+    WS_ORIGIN = "https://steamloopback.host"
     action_cache = {}
     working_directory = decky_plugin.DECKY_PLUGIN_RUNTIME_DIR
 
@@ -285,7 +308,8 @@ class Helper:
                 decky_plugin.logger.info(f"inside lock")
                 if unprivilege:
                     cmd = f"sudo -u {decky_plugin.DECKY_USER} {cmd}"
-                decky_plugin.logger.info(f"running cmd: {cmd}")
+                shown = _redact(cmd)
+                decky_plugin.logger.info(f"running cmd: {shown}")
                 if env is None:
                     env = Helper.get_environment()
                     env["APP_ID"] = app_id
@@ -335,9 +359,10 @@ class Helper:
                         stdout, stderr = await proc.communicate(input.encode())
                         stdout = stdout.decode()
                         stderr = stderr.decode()
-                        if Helper.verbose:
+                        if Helper.verbose and "[hidden]" not in shown:
                             decky_plugin.logger.info(
-                                f"Returncode: {proc.returncode}\nSTDOUT: {stdout[:300]}\nSTDERR: {stderr[:300]}"
+                                f"Returncode: {proc.returncode}\nSTDOUT: {_redact(stdout[:300])}\n"
+                                f"STDERR: {_redact(stderr[:300])}"
                             )
                         return {
                             "returncode": proc.returncode,
@@ -399,18 +424,16 @@ class Helper:
     @staticmethod
     async def call_script(cmd: str, *args, input_data="", app_id="", game_id=""):
         try:
-            decky_plugin.logger.info(f"call_script: {cmd} {args} {input_data}")
             encoded_args = [shlex.quote(arg) for arg in args]
-            decky_plugin.logger.info(f"call_script: {cmd} {' '.join(encoded_args)}")
-            decky_plugin.logger.info(f"input_data: {input_data}")
-            decky_plugin.logger.info(f"args: {args}")
             cmd = f"{cmd} {' '.join(encoded_args)}"
+            shown = _redact(cmd)
+            decky_plugin.logger.info(f"call_script: {shown} (input: {len(input_data or '')} characters)")
 
             res = await Helper.pyexec_subprocess(
                 cmd, input_data, app_id=app_id, game_id=game_id
             )
-            if Helper.verbose:
-                decky_plugin.logger.info(f"call_script result: {res['stdout'][:100]}")
+            if Helper.verbose and "[hidden]" not in shown:
+                decky_plugin.logger.info(f"call_script result: {_redact(res['stdout'][:100])}")
             return res["stdout"]
         except Exception as e:
             decky_plugin.logger.error(f"Error in call_script: {e}")
@@ -484,12 +507,8 @@ class Helper:
             action = Helper.get_action(actionSet, actionName)
             cmd = action["Command"]
             if cmd:
-                decky_plugin.logger.info(f"execute_action cmd: {cmd}")
-                decky_plugin.logger.info(f"execute_action args: {args}")
                 decky_plugin.logger.info(f"execute_action app_id: {app_id}")
                 decky_plugin.logger.info(f"execute_action game_id: {game_id}")
-
-                decky_plugin.logger.info(f"execute_action input_data: {input_data}")
                 result = await Helper.call_script(
                     os.path.expanduser(cmd),
                     *args,
@@ -498,7 +517,7 @@ class Helper:
                     game_id=game_id,
                 )
                 if Helper.verbose:
-                    decky_plugin.logger.info(f"execute_action result: {result}")
+                    decky_plugin.logger.info(f"execute_action result: {_redact(f'{actionName} {result}')}")
                 try:
                     json_result = json.loads(result)
                     if json_result["Type"] == "ActionSet":
@@ -565,13 +584,18 @@ class Helper:
 
     @staticmethod
     async def ws_handler(request):
+        if (request.headers.get("Origin") != Helper.WS_ORIGIN
+                or not secrets.compare_digest(request.query.get("token", "").encode(),
+                                              Helper.websocket_token.encode())):
+            decky_plugin.logger.warning("ws_handler: connection refused")
+            return web.Response(status=403)
         websocket = web.WebSocketResponse()
         await websocket.prepare(request)
 
         try:
             async for message in websocket:
-                decky_plugin.logger.info(f"ws_handler message: {message.data}")
                 data = json.loads(message.data)
+                decky_plugin.logger.info(f"ws_handler action: {str(data.get('action'))[:40]!r}")
                 if data["action"] == "install_dependencies":
                     await Helper.pyexec_subprocess(
                         "./scripts/install_deps.sh",
@@ -613,9 +637,9 @@ class Helper:
                     # Helper.runner.setup()
                     Helper.app = web.Application()
                     Helper.app.router.add_get("/ws", Helper.ws_handler)
-                    Helper.runner = web.AppRunner(Helper.app)
+                    Helper.runner = web.AppRunner(Helper.app, access_log=None)
                     await Helper.runner.setup()
-                    Helper.site = web.TCPSite(Helper.runner, "localhost", port)
+                    Helper.site = web.TCPSite(Helper.runner, "127.0.0.1", port)
 
                     Helper.websocket_port = port
                     await Helper.site.start()
@@ -840,6 +864,60 @@ PROTON_SOURCES = {
 }
 
 
+def _extract_proton(archive, dest):
+    """Unpack a Proton archive into `dest`, all or nothing.
+
+    A link can point outside the folder, and a later member written THROUGH it
+    lands there (#17): names, link targets and parents are all checked, nothing
+    is ever written through a link, and the files only reach `dest` once the
+    whole archive has been unpacked next to it.
+    """
+    import tarfile, tempfile
+    max_files, max_bytes = 100_000, 12 * 2 ** 30      # a real one: 9 500 files, 1.6 GB
+
+    def outside(path):
+        path = os.path.normpath(path)
+        return os.path.isabs(path) or path.split("/")[0] == ".."
+
+    staging = tempfile.mkdtemp(prefix=".skullkey-proton-", dir=os.path.dirname(dest))
+    try:
+        with tarfile.open(archive) as tf:
+            members, links, total = [], set(), 0
+            for m in tf:
+                name = os.path.normpath(m.name)
+                total += m.size
+                if len(members) >= max_files or total > max_bytes:
+                    raise RuntimeError("archive too large")
+                if not (m.isfile() or m.isdir() or m.issym() or m.islnk()):
+                    raise RuntimeError(f"unexpected entry in archive: {m.name}")
+                parts = name.split("/")
+                if (outside(m.name) or ".." in m.name.split("/")
+                        or any("/".join(parts[:i]) in links for i in range(1, len(parts)))
+                        or (m.issym() and (os.path.isabs(m.linkname)
+                                           or outside(os.path.join(os.path.dirname(name), m.linkname))))
+                        or (m.islnk() and outside(m.linkname))):
+                    raise RuntimeError(f"unsafe path in archive: {m.name}")
+                if name in links:
+                    raise RuntimeError(f"duplicate link in archive: {m.name}")
+                if m.issym():
+                    links.add(name)
+                members.append(m)
+            safe = {"filter": "data"} if hasattr(tarfile, "data_filter") else {}
+            tf.extractall(staging, members, **safe)
+        tops = os.listdir(staging)
+        if not tops or not all(os.path.isfile(os.path.join(staging, t, "compatibilitytool.vdf")) for t in tops):
+            raise RuntimeError("this archive is not a Proton build")
+        for top in tops:
+            target = os.path.join(dest, top)
+            if os.path.islink(target):
+                os.unlink(target)
+            elif os.path.isdir(target):
+                shutil.rmtree(target)
+            shutil.move(os.path.join(staging, top), target)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+
+
 class ProtonManager:
     state = {"status": "idle"}     # idle | downloading | verifying | extracting | done | error
     task = None
@@ -894,7 +972,7 @@ class ProtonManager:
 
     @staticmethod
     async def install(key):
-        import hashlib, tarfile, tempfile
+        import hashlib, tempfile
         st = ProtonManager.state
         tmp = None
         try:
@@ -927,13 +1005,7 @@ class ProtonManager:
             dest = ProtonManager.compat_dir()
             os.makedirs(dest, exist_ok=True)
 
-            def _extract():
-                with tarfile.open(tmp.name) as tf:
-                    for m in tf.getmembers():   # pas de chemin qui sort du dossier
-                        if m.name.startswith("/") or ".." in m.name.split("/"):
-                            raise RuntimeError(f"unsafe path in archive: {m.name}")
-                    tf.extractall(dest)
-            await asyncio.get_event_loop().run_in_executor(None, _extract)
+            await asyncio.get_event_loop().run_in_executor(None, _extract_proton, tmp.name, dest)
             ProtonManager.state = {"status": "done", "key": key, "tag": info["tag"]}
             decky_plugin.logger.info(f"[proton] {info['tag']} installé dans {dest}")
         except Exception as e:
@@ -1039,8 +1111,9 @@ class Plugin:
     async def get_version(self):
         return updater.get_current_version()
 
-    async def apply_update(self, url):
-        res = await updater.apply(url)
+    async def apply_update(self, url=""):
+        # `url` is what older interfaces send: the updater finds its own (#17).
+        res = await updater.apply()
         # Writing the files is not loading them. The frontend takes it from
         # here: it asks the loader to re-import THIS plugin. Restarting
         # plugin_loader from the backend would stop every other plugin.
@@ -1541,8 +1614,8 @@ class Plugin:
     async def proton_status(self):
         return ProtonManager.state
 
-    async def get_websocket_port(self):
-        return Helper.websocket_port
+    async def get_websocket_address(self):
+        return f"ws://127.0.0.1:{Helper.websocket_port}/ws?token={Helper.websocket_token}"
 
     # ...
 
@@ -1551,9 +1624,6 @@ class Plugin:
     ):
         try:
             decky_plugin.logger.info(f"execute_action: {actionSet} {actionName} ")
-            decky_plugin.logger.info(f"execute_action args: {args}")
-            if Helper.verbose:
-                decky_plugin.logger.info(f"execute_action kwargs: {kwargs}")
 
             if isinstance(inputData, (dict, list)):
                 inputData = json.dumps(inputData)
@@ -1580,7 +1650,7 @@ class Plugin:
             finally:
                 Helper.active_install_root = ""
             if Helper.verbose:
-                decky_plugin.logger.info(f"execute_action result: {result}")
+                decky_plugin.logger.info(f"execute_action result: {_redact(f'{actionName} {result}')}")
             return self._clarify(self, actionSet, actionName, result, kwargs)
         except Exception as e:
             decky_plugin.logger.error(f"Error in execute_action: {e}")
