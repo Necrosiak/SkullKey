@@ -1,6 +1,7 @@
 import { Navigation, ServerAPI } from "decky-frontend-lib";
 import { executeAction } from "./executeAction";
 import { configureShortcut } from "./utils";
+import { defaultProton, nativeShortcut } from "./compat";
 import { notify } from "../Components/Styled";
 import { t } from "../i18n";
 import { installerWarning } from "./installerWarning";
@@ -175,17 +176,17 @@ export async function finishInstall(serverAPI: ServerAPI, set: string, shortname
     const res = await executeAction<any, any>(serverAPI, set, "Install", { shortname, steamClientID: String(id) });
     if (res?.Type === "LaunchOptions") {
         const lo = res.Content;
+        if (!lo.Compatibility) {
+            const nativeId = await nativeShortcut(id, name);
+            if (nativeId !== id) {
+                await executeAction<any, any>(serverAPI, set, "Install", { shortname, steamClientID: String(nativeId) });
+                SteamClient.Apps.RemoveShortcut(id);
+                id = nativeId;
+            }
+        }
         configureShortcut(id, lo);
         SteamClient.Apps.SetShortcutName(id, name);
-        if (lo.Compatibility) {
-            const def = settingsStore.settings.strCompatTool;
-            if (def) SteamClient.Apps.SpecifyCompatTool(id, def);
-            else {
-                const tools = await SteamClient.Apps.GetAvailableCompatTools(1);
-                const tool = tools.find((x: any) => x.strToolName.startsWith("proton") && x.strToolName.indexOf("experimental") == -1);
-                if (tool) SteamClient.Apps.SpecifyCompatTool(id, tool.strToolName);
-            }
-        } else SteamClient.Apps.SpecifyCompatTool(id, "");
+        if (lo.Compatibility) SteamClient.Apps.SpecifyCompatTool(id, await defaultProton());
     }
     try {
         const img = (await executeAction<any, any>(serverAPI, set, "GetJsonImages", { shortname }))?.Content;

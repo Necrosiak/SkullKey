@@ -178,6 +178,15 @@ CATALOG = [
     ("flatseal", "Flatseal", "apps", "flatpak", "com.github.tchx84.Flatseal",
      f"{FH}/com.github.tchx84.Flatseal.png", "#26a269",
      "Flatseal — manage Flatpak permissions."),
+    ("protonplus", "ProtonPlus", "apps", "flatpak", "com.vysp3r.ProtonPlus",
+     f"{FH}/com.vysp3r.ProtonPlus.png", "#7a3ff2",
+     "ProtonPlus — manage Proton and other compatibility tools."),
+    ("localsend", "LocalSend", "apps", "flatpak", "org.localsend.localsend_app",
+     f"{FH}/org.localsend.localsend_app.png", "#00897b",
+     "LocalSend — send files to nearby devices."),
+    ("fsearch", "FSearch", "apps", "flatpak", "io.github.cboxdoerfer.FSearch",
+     f"{FH}/io.github.cboxdoerfer.FSearch.png", "#3584e4",
+     "FSearch — find files by name in an instant."),
 ]
 
 FIELDS = ("shortname", "title", "cat", "kind", "ref", "image", "color", "desc")

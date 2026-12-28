@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.24.0 — 2026-12-28
+
+### Fixes
+
+- **New Linux apps and ports start again.** Since the Steam client of 21 December, an app installed from SkullKey could stop at once with "compatibility tool failed", or be run through Proton by mistake. SkullKey asked Steam to clear the compatibility tool, and Steam now takes that badly. It no longer asks. If an app installed since then does not start, uninstall it and install it again.
+- **A Proton version is always chosen for Windows games.** The list SkullKey used to read is gone from Steam. If you never picked a default Proton, it now uses Steam's own default.
+
+### New
+
+- **Three more apps in Apps & tools**, suggested by [@numeraltrace](https://github.com/numeraltrace) ([#16](https://github.com/Necrosiak/SkullKey/issues/16)): **ProtonPlus** (Proton-GE and other compatibility tools), **LocalSend** (send files to your phone or PC over your own network) and **FSearch** (find files by name). They come from Flathub. They are desktop tools: the controller does not move around in them unless you use a mouse-style Steam layout.
+- **Private security reports.** `SECURITY.md` now links to GitHub's private form.
+
+Validation: all tests pass, with a new one for the compatibility tool. On a BC-250 in Game Mode, the failure was reproduced, then the three apps were started from Steam with this version: a new install, and two shortcuts that were replaced. Not tested: a file transfer with LocalSend, a new port installed through the download queue, a Windows game on a system without a default Proton, SteamOS.
+
 ## 1.23.2 — 2026-12-28
 
 A security release, after the review by [@numeraltrace](https://github.com/numeraltrace) ([#17](https://github.com/Necrosiak/SkullKey/issues/17)). Nothing shows that any of this was ever used against anyone.

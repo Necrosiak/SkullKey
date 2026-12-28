@@ -72,8 +72,9 @@ export function configureShortcut(id: number, launchOptions: LaunchOptions) {
         SteamClient.Apps.SetShortcutExe(id, launchOptions.Exe);
         SteamClient.Apps.SetShortcutStartDir(id, launchOptions.WorkingDir);
 
-        if (launchOptions.Compatibility) {
-            SteamClient.Apps.SpecifyCompatTool(id, launchOptions.CompatToolName ?? '');
+        // Never with an empty name: see compat.ts.
+        if (launchOptions.Compatibility && launchOptions.CompatToolName) {
+            SteamClient.Apps.SpecifyCompatTool(id, launchOptions.CompatToolName);
         }
     }
 }

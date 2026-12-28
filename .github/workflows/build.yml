@@ -34,7 +34,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Test frontend
-        run: node --test tests/test_browser_login_ui.cjs tests/test_xbox_ui.cjs tests/test_disks_flow_ui.cjs tests/test_disks_ui_safety.cjs tests/test_ea_installer_warning.cjs tests/test_topbar_placement.cjs tests/test_download_units.cjs
+        run: node --test tests/test_browser_login_ui.cjs tests/test_xbox_ui.cjs tests/test_disks_flow_ui.cjs tests/test_disks_ui_safety.cjs tests/test_ea_installer_warning.cjs tests/test_topbar_placement.cjs tests/test_download_units.cjs tests/test_compat_tool.cjs
 
       - name: Test menu and expanded view lifecycle
         run: |

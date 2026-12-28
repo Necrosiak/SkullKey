@@ -2,7 +2,7 @@
 
 Only the latest release gets security fixes.
 
-**To report a problem**, open an [issue](https://github.com/Necrosiak/SkullKey/issues). If the details could help someone attack other players, leave them out and just ask for a private contact.
+**To report a problem**, use the [private report form](https://github.com/Necrosiak/SkullKey/security/advisories/new). Only the maintainer can read it until a fix is out.
 
 Never post a sign-in code, a token or a password. Read your logs before you share them, above all those written before 1.23.2.
 

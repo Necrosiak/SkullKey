@@ -56,6 +56,7 @@ PAD_STATUS = {
     "parsec": "layout",
     "lutris": "desktop", "bottles": "desktop", "retrodeck": "ok",
     "protonup-qt": "desktop", "flatseal": "desktop",
+    "protonplus": "desktop", "localsend": "desktop", "fsearch": "desktop",
 }
 
 _PAD_LABELS = {
@@ -479,5 +480,38 @@ DESCS = {
         "nl": "Bekijk en bewerk de rechten van je geïnstalleerde Flatpak-apps: bestandssysteem, apparaten, netwerk en meer. Handig om een functie te ontgrendelen of de sandbox van een app aan te scherpen.",
         "pl": "Przeglądaj i edytuj uprawnienia zainstalowanych aplikacji Flatpak: system plików, urządzenia, sieć i więcej. Przydatne, by odblokować funkcję albo zaostrzyć piaskownicę aplikacji.",
         "ru": "Просматривайте и меняйте разрешения установленных Flatpak-приложений: файловая система, устройства, сеть и другое. Полезно, чтобы разблокировать функцию или ужесточить песочницу приложения.",
+    },
+    "protonplus": {
+        "en": "Install, update and remove Proton-GE and other compatibility tools for Steam, Lutris, Heroic and Bottles, from one simple window. A more recent alternative to ProtonUp-Qt.",
+        "fr": "Installe, met à jour et supprime Proton-GE et d'autres outils de compatibilité pour Steam, Lutris, Heroic et Bottles, depuis une seule fenêtre toute simple. Une alternative plus récente à ProtonUp-Qt.",
+        "de": "Installiere, aktualisiere und entferne Proton-GE und andere Kompatibilitätstools für Steam, Lutris, Heroic und Bottles in einem einzigen, einfachen Fenster. Eine neuere Alternative zu ProtonUp-Qt.",
+        "es": "Instala, actualiza y elimina Proton-GE y otras herramientas de compatibilidad para Steam, Lutris, Heroic y Bottles desde una sola ventana sencilla. Una alternativa más reciente a ProtonUp-Qt.",
+        "it": "Installa, aggiorna e rimuovi Proton-GE e altri strumenti di compatibilità per Steam, Lutris, Heroic e Bottles da un'unica finestra semplice. Un'alternativa più recente a ProtonUp-Qt.",
+        "pt": "Instala, atualiza e remove o Proton-GE e outras ferramentas de compatibilidade para Steam, Lutris, Heroic e Bottles numa única janela simples. Uma alternativa mais recente ao ProtonUp-Qt.",
+        "nl": "Installeer, update en verwijder Proton-GE en andere compatibiliteitstools voor Steam, Lutris, Heroic en Bottles vanuit één eenvoudig venster. Een recenter alternatief voor ProtonUp-Qt.",
+        "pl": "Instaluj, aktualizuj i usuwaj Proton-GE oraz inne narzędzia zgodności dla Steam, Lutris, Heroic i Bottles w jednym prostym oknie. Nowsza alternatywa dla ProtonUp-Qt.",
+        "ru": "Устанавливайте, обновляйте и удаляйте Proton-GE и другие инструменты совместимости для Steam, Lutris, Heroic и Bottles в одном простом окне. Более современная альтернатива ProtonUp-Qt.",
+    },
+    "localsend": {
+        "en": "Send files to your phone or PC over your own network, with no account and no cloud. The other device needs LocalSend too. Received files go to your Downloads folder.",
+        "fr": "Envoie des fichiers vers ton téléphone ou ton PC par ton propre réseau, sans compte ni cloud. L'autre appareil doit aussi avoir LocalSend. Les fichiers reçus arrivent dans ton dossier Téléchargements.",
+        "de": "Sende Dateien über dein eigenes Netzwerk an dein Handy oder deinen PC, ohne Konto und ohne Cloud. Das andere Gerät braucht ebenfalls LocalSend. Empfangene Dateien landen im Download-Ordner.",
+        "es": "Envía archivos a tu móvil o PC por tu propia red, sin cuenta ni nube. El otro dispositivo también necesita LocalSend. Los archivos recibidos van a tu carpeta de descargas.",
+        "it": "Invia file al telefono o al PC tramite la tua rete, senza account e senza cloud. Anche l'altro dispositivo deve avere LocalSend. I file ricevuti finiscono nella cartella Download.",
+        "pt": "Envia ficheiros para o telemóvel ou PC pela tua própria rede, sem conta nem nuvem. O outro dispositivo também precisa do LocalSend. Os ficheiros recebidos vão para a pasta Transferências.",
+        "nl": "Stuur bestanden naar je telefoon of pc via je eigen netwerk, zonder account en zonder cloud. Het andere apparaat heeft ook LocalSend nodig. Ontvangen bestanden komen in je downloadmap.",
+        "pl": "Wysyłaj pliki na telefon lub komputer przez własną sieć, bez konta i bez chmury. Drugie urządzenie też musi mieć LocalSend. Odebrane pliki trafiają do folderu pobierania.",
+        "ru": "Отправляйте файлы на телефон или ПК по своей сети, без аккаунта и облака. На другом устройстве тоже нужен LocalSend. Полученные файлы попадают в папку загрузок.",
+    },
+    "fsearch": {
+        "en": "Find any file by its name as you type, like Everything on Windows. Handy to locate a mod, a save or a game folder. On first start, add the folders to search.",
+        "fr": "Trouve n'importe quel fichier par son nom pendant que tu tapes, comme Everything sous Windows. Pratique pour localiser un mod, une sauvegarde ou un dossier de jeu. Au premier lancement, ajoute les dossiers à parcourir.",
+        "de": "Finde jede Datei schon beim Tippen über ihren Namen, wie Everything unter Windows. Praktisch, um einen Mod, einen Spielstand oder einen Spielordner zu finden. Füge beim ersten Start die Suchordner hinzu.",
+        "es": "Encuentra cualquier archivo por su nombre mientras escribes, como Everything en Windows. Útil para localizar un mod, una partida guardada o la carpeta de un juego. La primera vez, añade las carpetas donde buscar.",
+        "it": "Trova qualsiasi file dal nome mentre scrivi, come Everything su Windows. Comodo per individuare una mod, un salvataggio o la cartella di un gioco. Al primo avvio, aggiungi le cartelle in cui cercare.",
+        "pt": "Encontra qualquer ficheiro pelo nome enquanto escreves, como o Everything no Windows. Útil para localizar um mod, um jogo guardado ou a pasta de um jogo. No primeiro arranque, adiciona as pastas a pesquisar.",
+        "nl": "Vind elk bestand op naam terwijl je typt, zoals Everything op Windows. Handig om een mod, een save of een gamemap te vinden. Voeg bij de eerste start de mappen toe waarin je wilt zoeken.",
+        "pl": "Znajdź dowolny plik po nazwie już w trakcie pisania, jak Everything w Windows. Przydatne, by odszukać mod, zapis gry lub folder gry. Przy pierwszym uruchomieniu dodaj foldery do przeszukiwania.",
+        "ru": "Находите любой файл по имени прямо во время ввода, как Everything в Windows. Удобно, чтобы найти мод, сохранение или папку игры. При первом запуске добавьте папки для поиска.",
     },
 }

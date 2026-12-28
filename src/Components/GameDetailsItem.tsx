@@ -5,6 +5,7 @@ import GameDisplay from "./GameDisplay";
 import { openDiskAdd } from "./DiskAddModal";
 import { DialogButton as DButton, Focusable as DFocusable, ModalRoot as DModalRoot, Router } from "decky-frontend-lib";
 import { ContentError, ContentResult, ContentType, EmptyContent, ExecuteGetGameDetailsArgs, ExecuteInstallArgs, GameDetails, GameImages, LaunchOptions, MenuAction, ProgressUpdate, ScriptActions } from "../Types/Types";
+import { defaultProton, nativeShortcut } from "../Utils/compat";
 import { focusShortcut, runApp, runHelperShortcut } from "../Utils/utils";
 import Logger from "../Utils/logger";
 import { Loading } from "./Loading";
@@ -465,6 +466,15 @@ export const GameDetailsItem: VFC<GameDetailsItemProperties> = ({ serverAPI, sho
         }
         if (result.Type === "LaunchOptions") {
             const launchOptions = result.Content as LaunchOptions;
+            if (!launchOptions.Compatibility) {
+                const nativeId = await nativeShortcut(id, name);
+                if (nativeId !== id) {
+                    await executeAction<ExecuteInstallArgs, ContentType>(serverAPI, initActionSet, "Install",
+                        { shortname: shortname, steamClientID: nativeId.toString() });
+                    SteamClient.Apps.RemoveShortcut(id);
+                    id = nativeId;
+                }
+            }
             //await SteamClient.Apps.SetAppLaunchOptions(gid, "");
             await appDetailsCache.FetchDataForApp(id)
             await appDetailsStore.RequestAppDetails(id);
@@ -472,23 +482,8 @@ export const GameDetailsItem: VFC<GameDetailsItemProperties> = ({ serverAPI, sho
             SteamClient.Apps.SetShortcutName(id, (gameData.Content as GameDetails).Name);
             SteamClient.Apps.SetShortcutExe(id, launchOptions.Exe);
             SteamClient.Apps.SetShortcutStartDir(id, launchOptions.WorkingDir);
-            const defaultProton = settingsStore.settings.strCompatTool;
-            if (launchOptions.Compatibility && launchOptions.Compatibility == true) {
-                logger.debug("Setting compatibility", launchOptions.CompatToolName);
-                if (defaultProton) {
-                    SteamClient.Apps.SpecifyCompatTool(id, defaultProton);
-                }
-                else {
-                    const compatTools = await SteamClient.Apps.GetAvailableCompatTools(1)
-                    const firstAvailable = compatTools.filter(tool => tool.strToolName.startsWith('proton') && tool.strToolName.indexOf('experimental') == -1)
-                    if (firstAvailable.length > 0) {
-                        SteamClient.Apps.SpecifyCompatTool(id, firstAvailable[0].strToolName || firstAvailable[0].CompatToolName);
-                    }
-                }
-            }
-            else {
-                logger.debug("Setting compatibility to empty string");
-                SteamClient.Apps.SpecifyCompatTool(id, "");
+            if (launchOptions.Compatibility) {
+                SteamClient.Apps.SpecifyCompatTool(id, await defaultProton());
             }
             setInstalling(false);
             notify({

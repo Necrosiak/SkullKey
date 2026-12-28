@@ -81,3 +81,5 @@ please say so on an [issue](https://github.com/Necrosiak/SkullKey/issues).
   ([Steamcord #146](https://github.com/Necrosiak/Steamcord/issues/146), v1.23.0)
 - The security review behind 1.23.2
   ([#17](https://github.com/Necrosiak/SkullKey/issues/17), v1.23.2)
+- ProtonPlus, LocalSend and FSearch in Apps & tools
+  ([#16](https://github.com/Necrosiak/SkullKey/issues/16), v1.24.0)

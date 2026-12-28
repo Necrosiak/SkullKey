@@ -18,7 +18,7 @@
 - 👥 **Un espacio de tiendas por cuenta de Steam (multicuenta)** — cada usuario de Steam de la máquina tiene sus propios logins y bibliotecas de Epic/GOG/Amazon; cambiar de cuenta de Steam lo cambia todo automáticamente (los logins existentes quedan con la cuenta activa en el primer uso)
 - 📦 **Actualización automática de juegos** — una pasada diaria en segundo plano mantiene al día todos los juegos instalados, en todas las tiendas y para todas las cuentas
 - 💾 **Copia y restauración de partidas guardadas** — respalda el progreso de un juego desde su página con una acción (vía [ludusavi](https://github.com/mtkennerly/ludusavi), aprovisionado automáticamente) y restáuralo cuando quieras — juegos de Epic, GOG y Amazon, copias en `~/.local/share/skullkey-saves`
-- 📺 **Multimedia y apps** — secciones extra de TV y Vídeo, Música, Juego en la nube y Apps y herramientas (Netflix, Jellyfin, Kodi, Moonlight, Lutris… 34 apps seleccionadas), actualizadas automáticamente
+- 📺 **Multimedia y apps** — secciones extra de TV y Vídeo, Música, Juego en la nube y Apps y herramientas (Netflix, Jellyfin, Kodi, Moonlight, Lutris… 37 apps seleccionadas), actualizadas automáticamente
 - 🖼️ **Accesos directos de aspecto nativo** — los juegos instalados reciben automáticamente el artwork oficial de Steam (cápsula vertical, hero, logo), con la gamesdb de GOG como respaldo
 - 📚 **Colecciones de Steam** — los juegos instalados se agrupan por tienda («Epic», «GOG», «Amazon») en tu biblioteca
 - ⚙️ **Proton gestionado por Steam** — prefijos, ajustes por juego y límites de FPS funcionan exactamente como en los juegos de Steam
