@@ -1,7 +1,9 @@
 """#17, second review: archive limits, links, pinned downloads, no free downloader."""
+import contextlib
 import hashlib
 import importlib.util
 import io
+import json
 import os
 import re
 import shutil
@@ -113,29 +115,46 @@ class Pinned(Base):
         jadeite = self.tmp / "jadeite"
         for name, value in (("RUNTIME_DIR", str(self.tmp)), ("JADEITE_DIR", str(jadeite)),
                             ("JADEITE_EXE", str(jadeite / "jadeite.exe")),
-                            ("JADEITE_SHA256", hashlib.sha256(self.good).hexdigest()),
+                            ("JADEITE_PIN", str(self.tmp / "pin" / "jadeite.json")),
                             ("load_state", lambda: dict(self.state)), ("save_state", self.state.update)):
             p = mock.patch.object(self.m, name, value)
             p.start()
             self.addCleanup(p.stop)
+        (self.tmp / "pin").mkdir()
+        (self.tmp / "pin" / "jadeite.json").write_text(self.pin("v5.0.1", self.good))
+        self.online = OSError("offline")
+
+    @staticmethod
+    def pin(tag, data):
+        return json.dumps({"tag": tag, "sha256": hashlib.sha256(data).hexdigest()})
 
     def run_with(self, data):
-        with mock.patch.object(self.m, "_download_bytes", return_value=data) as get:
-            return self.m.ensure_jadeite(), get
+        """data answers for the archive, self.online for the pin on our main branch."""
+        urls = []
+
+        def get(url, limit=None):
+            if url == self.m.JADEITE_PIN_URL:
+                if isinstance(self.online, Exception):
+                    raise self.online
+                return self.online
+            urls.append(url)
+            return data
+        with mock.patch.object(self.m, "_download_bytes", side_effect=get), \
+                contextlib.redirect_stderr(io.StringIO()):
+            return self.m.ensure_jadeite(), urls
 
     def test_the_known_file_is_installed_once(self):
         exe, _ = self.run_with(self.good)
         self.assertEqual(Path(exe).read_bytes(), b"new")
-        self.assertEqual(self.state["jadeite_tag"], self.m.JADEITE_TAG)
-        _, get = self.run_with(b"")
-        get.assert_not_called()
+        self.assertEqual(self.state["jadeite_tag"], "v5.0.1")
+        self.assertEqual(self.run_with(b"")[1], [])
 
     def test_another_file_is_refused_and_leaves_nothing(self):
         with self.assertRaises(RuntimeError):
             self.run_with(zipped(jadeite__exe=b"evil"))
         self.assertFalse((self.tmp / "jadeite").exists())
         self.assertNotIn("jadeite_tag", self.state)
-        self.assertEqual([p.name for p in self.tmp.iterdir()], ["dest"])
+        self.assertEqual(sorted(p.name for p in self.tmp.iterdir()), ["dest", "pin"])
 
     def test_an_older_copy_survives_a_failed_update_then_moves(self):
         old = self.tmp / "jadeite"
@@ -147,6 +166,31 @@ class Pinned(Base):
         self.assertEqual(self.state["jadeite_tag"], "v4")
         self.run_with(self.good)
         self.assertEqual((old / "jadeite.exe").read_bytes(), b"new")
+
+    def test_a_newer_checked_version_arrives_without_a_new_plugin(self):
+        self.run_with(self.good)
+        newer = zipped(jadeite__exe=b"newer")
+        self.online = self.pin("v5.0.10", newer).encode()
+        exe, urls = self.run_with(newer)
+        self.assertEqual(Path(exe).read_bytes(), b"newer")
+        self.assertEqual(self.state["jadeite_tag"], "v5.0.10")
+        self.assertEqual(urls, ["https://codeberg.org/mkrsym1/jadeite/releases/download/v5.0.10/v5.0.10.zip"])
+        self.online = OSError("offline")  # the shipped, older pin must not undo it
+        self.assertEqual(self.run_with(self.good)[1], [])
+        self.assertEqual(Path(exe).read_bytes(), b"newer")
+
+    def test_an_older_or_unreadable_answer_changes_nothing(self):
+        evil = "../../evil/v9.9.9"
+        for answer in (self.pin("v5.0.0", b"x"), self.pin(evil, b"x"), "{}", "[]", "<html>",
+                       '{"tag": "v9.9.9", "sha256": "short"}', '{"tag": "v9.9.9", "sha256": null}'):
+            self.online = answer.encode()
+            with contextlib.redirect_stderr(io.StringIO()), \
+                    mock.patch.object(self.m, "_download_bytes", return_value=self.online):
+                self.assertEqual(self.m._jadeite_pin()[0], "v5.0.1", answer)
+
+    def test_the_shipped_pin_is_readable(self):
+        raw = (SCRIPTS / "Extensions/MiHoYo/jadeite.json").read_text()
+        self.assertRegex(self.m._read_jadeite_pin(raw)[0], r"^v\d")
 
     def test_hpatchz_is_checked_too(self):
         with mock.patch.object(self.m, "HPATCHZ_DIR", str(self.tmp / "hp")), \

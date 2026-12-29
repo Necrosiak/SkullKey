@@ -1629,11 +1629,13 @@ def action_gamedir(biz):
 NEEDS_JADEITE = {"bh3_global", "hkrpg_global"}
 JADEITE_DIR = os.path.join(RUNTIME_DIR, "jadeite")
 JADEITE_EXE = os.path.join(JADEITE_DIR, "jadeite.exe")
-# Pinned: it runs with the game, so a new release is only used once checked here.
-JADEITE_TAG = "v5.0.1"
-JADEITE_URL = ("https://codeberg.org/mkrsym1/jadeite/releases/download/"
-               f"{JADEITE_TAG}/{JADEITE_TAG}.zip")
-JADEITE_SHA256 = "95986915debe66d6308ae81ead28c362eff79624f806da22a88b9073259d703a"
+# Pinned: it runs with the game, so a new release is only used once checked by us.
+# jadeite.json holds that version. The copy on our main branch is read too, so a
+# newly checked version reaches players without a new SkullKey.
+JADEITE_PIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jadeite.json")
+JADEITE_PIN_URL = ("https://raw.githubusercontent.com/Necrosiak/SkullKey/main/"
+                   "defaults/scripts/Extensions/MiHoYo/jadeite.json")
+JADEITE_URL = "https://codeberg.org/mkrsym1/jadeite/releases/download/{tag}/{tag}.zip"
 PINNED_MAX = 32 << 20
 
 
@@ -1645,19 +1647,48 @@ def _verified_download(url, sha256):
     return data
 
 
+def _jadeite_version(tag):
+    m = re.fullmatch(r"v(\d{1,4})\.(\d{1,4})\.(\d{1,4})", str(tag))
+    return tuple(map(int, m.groups())) if m else (-1,)
+
+
+def _read_jadeite_pin(raw):
+    pin = json.loads(raw)
+    tag, sha256 = pin["tag"], pin["sha256"]
+    if _jadeite_version(tag) == (-1,) or not re.fullmatch(r"[0-9a-f]{64}", str(sha256)):
+        raise ValueError("unreadable jadeite.json")
+    return tag, sha256
+
+
+def _jadeite_pin():
+    """(tag, sha256) of the newest version we checked: the one shipped here, or
+    a newer one from our repository. Never an older one."""
+    with open(JADEITE_PIN) as f:
+        pin = _read_jadeite_pin(f.read())
+    try:
+        online = _read_jadeite_pin(_download_bytes(JADEITE_PIN_URL, limit=4096))
+        if _jadeite_version(online[0]) > _jadeite_version(pin[0]):
+            return online
+    except Exception as e:
+        print(f"jadeite.json not read online, using ours: {e}", file=sys.stderr)
+    return pin
+
+
 def ensure_jadeite():
     """The pinned jadeite (exe + payload DLLs). An older copy stays in place
     until the new one is downloaded, verified and unpacked."""
     state = load_state()
     present = os.path.exists(JADEITE_EXE)
-    if present and state.get("jadeite_tag") == JADEITE_TAG:
+    tag, sha256 = _jadeite_pin()
+    # Also when ours is older: offline, the shipped pin must not undo an update.
+    if present and _jadeite_version(state.get("jadeite_tag")) >= _jadeite_version(tag):
         return JADEITE_EXE
     scripts = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     if scripts not in sys.path:
         sys.path.insert(0, scripts)
     import archives
     try:
-        zbytes = _verified_download(JADEITE_URL, JADEITE_SHA256)
+        zbytes = _verified_download(JADEITE_URL.format(tag=tag), sha256)
         os.makedirs(RUNTIME_DIR, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix=".jadeite-", dir=RUNTIME_DIR) as work:
             new = os.path.join(work, "new")
@@ -1674,7 +1705,7 @@ def ensure_jadeite():
         print(f"jadeite update failed, keeping the current one: {e}", file=sys.stderr)
         return JADEITE_EXE
     state = load_state()
-    state["jadeite_tag"] = JADEITE_TAG
+    state["jadeite_tag"] = tag
     save_state(state)
     return JADEITE_EXE
 
@@ -1773,16 +1804,16 @@ def action_autoupdate(*_):
     installed version with the live sophon branch tag; when it changed,
     respawn the install worker (parallel + resumable — the idempotence guard
     passes because the version differs, and only changed files are fetched).
-    Also moves jadeite to the version pinned here."""
+    Also moves jadeite to the last version we checked."""
     state = load_state()
     started = []
-    # jadeite refresh (only when already present and not the pinned version)
+    # jadeite refresh (only when already present)
     try:
         if os.path.exists(JADEITE_EXE):
-            if state.get("jadeite_tag") != JADEITE_TAG:
-                ensure_jadeite()
-                if load_state().get("jadeite_tag") == JADEITE_TAG:
-                    started.append(f"jadeite→{JADEITE_TAG}")
+            ensure_jadeite()
+            tag = load_state().get("jadeite_tag")
+            if tag != state.get("jadeite_tag"):
+                started.append(f"jadeite→{tag}")
     except Exception as e:
         print(f"jadeite refresh failed: {e}", file=sys.stderr)
 

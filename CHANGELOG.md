@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.24.2 — 2026-12-29
+
+### Changed
+
+- **Jadeite can be updated again without a new SkullKey.** Since 1.24.1, the helper that starts Honkai Impact 3rd and Honkai: Star Rail was a fixed version. SkullKey now also reads which version we have checked from our repository, and updates Jadeite by itself when it changes. The file must still match the SHA-256 we recorded. If the repository cannot be reached, the installed version stays.
+- **We are told when a new Jadeite comes out.** A weekly check opens an issue here. It never changes the version on its own.
+
+Today's version, 5.0.1, is still the latest, so nothing changes for your games.
+
+Validation: all tests pass, with new ones for these cases, and the real Jadeite file was downloaded and unpacked with this code. Not tested: a real move to a newer version, since there is none yet, and a miHoYo game.
+
 ## 1.24.1 — 2026-12-29
 
 A second round of security fixes, after another review by [@numeraltrace](https://github.com/numeraltrace) ([#17](https://github.com/Necrosiak/SkullKey/issues/17)). Nothing shows that any of this was ever used against anyone.
