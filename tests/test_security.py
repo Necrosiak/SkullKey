@@ -119,8 +119,13 @@ class Logs(unittest.TestCase):
 class LocalPort(unittest.TestCase):
     def test_only_steam_with_the_session_key_gets_in(self):
         class Socket:
+            def __init__(self, **_): self.closed, self.code = False, None
             async def prepare(self, _): pass
-            closed = True
+            async def receive_str(self, timeout=None):
+                if first is None:
+                    raise asyncio.TimeoutError
+                return first
+            async def close(self, code=1000): self.closed, self.code = True, code
             def __aiter__(self): return self
             async def __anext__(self): raise StopAsyncIteration
         web = types.SimpleNamespace(WebSocketResponse=Socket, Response=lambda status: status)
@@ -128,13 +133,23 @@ class LocalPort(unittest.TestCase):
                            decky_plugin=mock.MagicMock())["Helper"]
         steam, key = "https://steamloopback.host", helper.websocket_token
 
-        def ask(origin, token):
-            request = types.SimpleNamespace(headers={"Origin": origin} if origin else {}, query={"token": token} if token else {})
+        def ask(origin, message):
+            nonlocal first
+            first = message
+            request = types.SimpleNamespace(headers={"Origin": origin} if origin else {}, query={"token": key})
             return asyncio.run(helper.ws_handler(request))
-        for origin, token in ((steam, None), (steam, "é"), ("https://evil.example", key), (None, key), ("null", key)):
-            self.assertEqual(ask(origin, token), 403)
-        self.assertIsInstance(ask(steam, key), Socket)
+        first = None
+        good = json.dumps({"token": key})
+        for origin in ("https://evil.example", None, "null"):
+            self.assertEqual(ask(origin, good), 403)
+        for message in (None, "", "[]", "{}", key, '{"token": "é"}', '{"token": null}', '{"action": "install_dependencies"}'):
+            self.assertEqual(ask(steam, message).code, 1008, message)
+        self.assertEqual(ask(steam, good).code, 1000)
         self.assertGreater(len(key), 30)
+
+    def test_the_key_never_goes_in_an_address(self):
+        for name in ("main.py", "src/About.tsx"):
+            self.assertNotRegex((ROOT / name).read_text(encoding="utf-8"), r"[?&]token=")
 
     def test_it_listens_on_ipv4_loopback_only(self):
         self.assertIn('web.TCPSite(Helper.runner, "127.0.0.1", port)', (ROOT / "main.py").read_text())

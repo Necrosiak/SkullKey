@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.24.1 — 2026-12-29
+
+A second round of security fixes, after another review by [@numeraltrace](https://github.com/numeraltrace) ([#17](https://github.com/Necrosiak/SkullKey/issues/17)). Nothing shows that any of this was ever used against anyone.
+
+### Security
+
+- **An old downloader is gone.** SkullKey still had a function that could download any address, without checking the certificate, and unpack it in its data folder. Nothing in the interface used it.
+- **The helpers for miHoYo games are checked.** Jadeite is now a fixed version with a SHA-256 checksum, unpacked in a temporary folder first. An older copy stays in place if the download fails. The tool that applies game updates (hpatchz) is checked the same way.
+- **Archives have limits.** Ports, Xbox components and Jadeite are refused if they hold far too many files, or more than the disk can take. Links that lead outside their folder are refused too, now also for Xbox components.
+- **The key of the local port is no longer in its address.** It is sent in the first message.
+- **Releases have a build attestation.** `gh attestation verify SkullKey.zip --repo Necrosiak/SkullKey` shows that the file was built by this repository.
+
+Validation: all tests pass, with new ones for these cases. On a BC-250, with real downloads: Jadeite, hpatchz, the Xbox engine and three ports (zip, tar.gz and 7z) were unpacked with this code, and the local port was tried with good and bad keys. Every file and link of the installed Xbox runtime passes the stricter check. Not tested: a full install of the Xbox runtime, a miHoYo game, SteamOS. Archives that only `unrar`, `unar` or `bsdtar` can open are not counted before they are unpacked.
+
 ## 1.24.0 — 2026-12-28
 
 ### Fixes

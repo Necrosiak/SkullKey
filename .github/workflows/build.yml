@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write        # build attestation, signed without any stored key (#17)
+      attestations: write
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -64,6 +66,12 @@ jobs:
 
       - name: Refuse new top-level files (in-plugin updater)
         run: python3 .github/check_release_root.py SkullKey.zip .github/release-root.txt
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          subject-path: SkullKey.zip
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2

@@ -16,11 +16,12 @@ import re
 import shutil
 import ssl
 import subprocess
-import tarfile
 import tempfile
 import time
 import urllib.request
 from pathlib import Path
+
+import archives
 
 HOME = Path(os.path.expanduser("~"))
 RUNTIME_DIR = Path(os.environ.get("DECKY_PLUGIN_RUNTIME_DIR",
@@ -216,8 +217,7 @@ def install_component(kind, fetch=http_json, download=http_download):
                 shutil.move(str(dl), target)
                 target.chmod(0o755)
             else:
-                with tarfile.open(dl, "r:xz") as tar:
-                    tar.extractall(staging, filter="tar")
+                archives.extract_tar(dl, staging, "r:xz", max_files=100_000, max_bytes=12 * archives.GIB)
                 entries = list(staging.iterdir())
                 if len(entries) == 1 and entries[0].is_dir():
                     inner = entries[0]
@@ -284,8 +284,7 @@ def install_own_engine(download=None):
             raise ToolsError("The Xbox engine download did not match its checksum.")
         staging = Path(tempfile.mkdtemp(dir=XBOX_DIR, prefix=".engine-"))
         try:
-            with tarfile.open(dl, "r:xz") as tar:
-                tar.extractall(staging, filter="tar")
+            archives.extract_tar(dl, staging, "r:xz", max_files=100_000, max_bytes=12 * archives.GIB)
             inner = staging / "xodus-engine-skullkey"
             final = XBOX_DIR / OWN_ENGINE
             if final.exists():

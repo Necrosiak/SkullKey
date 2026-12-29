@@ -10,7 +10,6 @@ import time
 from aiohttp import web
 import shlex
 import decky_plugin
-import zipfile
 import shutil
 import aiohttp
 import os
@@ -584,15 +583,23 @@ class Helper:
 
     @staticmethod
     async def ws_handler(request):
-        if (request.headers.get("Origin") != Helper.WS_ORIGIN
-                or not secrets.compare_digest(request.query.get("token", "").encode(),
-                                              Helper.websocket_token.encode())):
+        if request.headers.get("Origin") != Helper.WS_ORIGIN:
             decky_plugin.logger.warning("ws_handler: connection refused")
             return web.Response(status=403)
-        websocket = web.WebSocketResponse()
+        websocket = web.WebSocketResponse(max_msg_size=4096)
         await websocket.prepare(request)
 
         try:
+            # The key comes in the first message, never in the address (#17).
+            try:
+                hello = json.loads(await websocket.receive_str(timeout=5))
+                key = str(hello.get("token", ""))
+            except Exception:
+                key = ""
+            if not secrets.compare_digest(key.encode(), Helper.websocket_token.encode()):
+                decky_plugin.logger.warning("ws_handler: connection refused")
+                await websocket.close(code=1008)
+                return websocket
             async for message in websocket:
                 data = json.loads(message.data)
                 decky_plugin.logger.info(f"ws_handler action: {str(data.get('action'))[:40]!r}")
@@ -1615,7 +1622,7 @@ class Plugin:
         return ProtonManager.state
 
     async def get_websocket_address(self):
-        return f"ws://127.0.0.1:{Helper.websocket_port}/ws?token={Helper.websocket_token}"
+        return {"url": f"ws://127.0.0.1:{Helper.websocket_port}/ws", "token": Helper.websocket_token}
 
     # ...
 
@@ -1732,78 +1739,6 @@ class Plugin:
         except Exception as e:
             decky_plugin.logger.warning(f"[errors] could not clarify {actionSet}/{actionName}: {e!r}")
         return result
-
-    async def download_custom_backend(self, url, backup: bool = False):
-        try:
-            runtime_dir = decky_plugin.DECKY_PLUGIN_RUNTIME_DIR
-            decky_plugin.logger.info(f"Downloading file from {url}")
-
-            # Create a temporary file to save the downloaded zip file
-            temp_file = "/tmp/custom_backend.zip"
-            # disabling ssl verfication for testing, github doesn't seem to have a valid ssl cert, seems wrong
-            async with aiohttp.ClientSession(
-                connector=aiohttp.TCPConnector(ssl=False)
-            ) as session:
-                decky_plugin.logger.info(f"Downloading {url}")
-                async with session.get(url, allow_redirects=True) as response:
-                    decky_plugin.logger.debug(f"Response status: {response}")
-                    # assert response.status == 200
-                    with open(temp_file, "wb") as f:
-                        while True:
-                            chunk = await response.content.readany()
-                            if not chunk:
-                                break
-                            f.write(chunk)
-            decky_plugin.logger.debug(f"Downloaded {temp_file} from {url}")
-            # Extract the contents of the zip file to the runtime directory
-
-            if backup:
-                # Find the latest backup folder
-                decky_plugin.logger.info("Creating backup")
-                backup_dir = os.path.join(runtime_dir, "backup")
-                backup_count = 1
-                while os.path.exists(f"{backup_dir} {backup_count}"):
-                    backup_count += 1
-                latest_backup_dir = f"{backup_dir} {backup_count}"
-                decky_plugin.logger.info(f"Creating backup at {latest_backup_dir}")
-
-                # Create the latest backup folder
-                os.makedirs(latest_backup_dir, exist_ok=True)
-
-                # Move non-backup files to the latest backup folder
-                for item in os.listdir(runtime_dir):
-                    item_path = os.path.join(runtime_dir, item)
-                    if (
-                        os.path.isfile(item_path) or os.path.isdir(item_path)
-                    ) and not item.startswith("backup"):
-                        if item.endswith(".db"):
-                            shutil.copy(item_path, latest_backup_dir)
-                        else:
-                            shutil.move(item_path, latest_backup_dir)
-                decky_plugin.logger.info("Backup completed successfully")
-
-            with zipfile.ZipFile(temp_file, "r") as zip_ref:
-                zip_ref.extractall(runtime_dir)
-                scripts_dir = os.path.join(
-                    decky_plugin.DECKY_PLUGIN_RUNTIME_DIR, "scripts"
-                )
-                for root, dirs, files in os.walk(scripts_dir):
-                    for file in files:
-                        file_path = os.path.join(root, file)
-                        os.chmod(file_path, 0o755)
-
-            decky_plugin.logger.info("Download and extraction completed successfully")
-
-        except Exception as e:
-            decky_plugin.logger.error(f"Error in download_custom_backend: {e}")
-        finally:
-            # Clean up temp file
-            if os.path.exists(temp_file):
-                try:
-                    os.remove(temp_file)
-                    decky_plugin.logger.info(f"Cleaned up temp file: {temp_file}")
-                except Exception as e:
-                    decky_plugin.logger.warning(f"Failed to remove temp file: {e}")
 
     async def get_logs(self):
         log_dir = decky_plugin.DECKY_PLUGIN_LOG_DIR

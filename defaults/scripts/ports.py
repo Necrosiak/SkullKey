@@ -39,7 +39,6 @@ import shutil
 import signal
 import subprocess
 import sys
-import tarfile
 import tempfile
 import time
 import urllib.error
@@ -47,6 +46,10 @@ import urllib.request
 import zipfile
 from io import BytesIO
 from pathlib import Path
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+import archives  # noqa: E402
 
 try:
     from ports_i18n import update_line, desc_for, needs_line, howto_line, iso_status
@@ -1472,11 +1475,9 @@ def _extract(archive, dest, shortname, name):
     if low.endswith((".7z", ".rar")):
         _extract_external(archive, dest)
     elif zipfile.is_zipfile(archive):
-        with zipfile.ZipFile(archive) as z:
-            z.extractall(dest)
+        archives.extract_zip(archive, dest)
     else:
-        with tarfile.open(archive) as t:
-            t.extractall(dest, filter="data")
+        archives.extract_tar(archive, dest)
     # Archive dans l'archive (Harvest Moon 64, Goemon : un .zip qui ne
     # contient qu'un .tar.gz) : on la déplie aussi, puis on la supprime.
     inner = [p for p in Path(dest).iterdir()
@@ -1502,8 +1503,11 @@ def _extract_external(archive, dest):
     for cmd in tries:
         if not shutil.which(cmd[0]):
             continue
+        if cmd[0].startswith("7z") and not archives.check_7z(archive, dest, cmd[0]):
+            continue
         r = subprocess.run(cmd, capture_output=True, timeout=1800)
         if r.returncode == 0:
+            archives.refuse_outside_links(dest)
             return
     raise RuntimeError("No tool could extract " + Path(archive).name
                        + " (install 7z or unrar)")

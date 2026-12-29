@@ -27,6 +27,7 @@ import signal
 import ssl
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -174,10 +175,13 @@ ART_DIR = os.path.join(RUNTIME_DIR, "mihoyo_art")
 COVER_VERSION = "v3"
 
 
-def _download_bytes(url):
+def _download_bytes(url, limit=None):
     req = urllib.request.Request(url, headers={"User-Agent": "SkullKey-MiHoYo"})
     with urllib.request.urlopen(req, timeout=25, context=_ssl_context()) as r:
-        return r.read()
+        data = r.read() if limit is None else r.read(limit + 1)
+    if limit is not None and len(data) > limit:
+        raise RuntimeError("download larger than expected")
+    return data
 
 
 def _trimmed_logo(disp):
@@ -651,6 +655,11 @@ PATCH_API = ("https://sg-public-api.hoyoverse.com/downloader/sophon_chunk"
 HPATCHZ_DIR = os.path.join(RUNTIME_DIR, "hpatchz")
 HDIFFPATCH_REL = ("https://github.com/sisong/HDiffPatch/releases/download/"
                   "v5.0.1/hdiffpatch_v5.0.1_bin_{arch}.zip")
+HDIFFPATCH_SHA256 = {
+    "linux64": "d106cb147e99f4dbcfc37551f64d7f76de31b8f8db7d0230ece3218fc2de98e7",
+    "linux_arm64": "41f3d9e3cb0db334249f614aa5fcdf0c2f9b3cf45d078bf0f341e29a864ac0fa",
+    "linux_arm32": "d76b39d21c264e54c7d8b40cff0ad1c68dd0888c9c8be424affc38d5acdfc08d",
+}
 
 
 def _hdiff_arch():
@@ -671,7 +680,7 @@ def ensure_hpatchz():
         return exe
     arch, inner = _hdiff_arch()
     try:
-        zbytes = _download_bytes(HDIFFPATCH_REL.format(arch=arch))
+        zbytes = _verified_download(HDIFFPATCH_REL.format(arch=arch), HDIFFPATCH_SHA256[arch])
     except Exception as e:
         print(f"hpatchz download failed: {e}", file=sys.stderr)
         return None
@@ -1620,25 +1629,54 @@ def action_gamedir(biz):
 NEEDS_JADEITE = {"bh3_global", "hkrpg_global"}
 JADEITE_DIR = os.path.join(RUNTIME_DIR, "jadeite")
 JADEITE_EXE = os.path.join(JADEITE_DIR, "jadeite.exe")
-JADEITE_API = ("https://codeberg.org/api/v1/repos/mkrsym1/jadeite/"
-               "releases?limit=1")
+# Pinned: it runs with the game, so a new release is only used once checked here.
+JADEITE_TAG = "v5.0.1"
+JADEITE_URL = ("https://codeberg.org/mkrsym1/jadeite/releases/download/"
+               f"{JADEITE_TAG}/{JADEITE_TAG}.zip")
+JADEITE_SHA256 = "95986915debe66d6308ae81ead28c362eff79624f806da22a88b9073259d703a"
+PINNED_MAX = 32 << 20
+
+
+def _verified_download(url, sha256):
+    """Bytes of `url`, only if they are the exact file we know (#17)."""
+    data = _download_bytes(url, limit=PINNED_MAX)
+    if hashlib.sha256(data).hexdigest() != sha256:
+        raise RuntimeError(f"checksum mismatch: {url.rsplit('/', 1)[-1]}")
+    return data
 
 
 def ensure_jadeite():
-    """Download the latest jadeite release (exe + payload DLLs) if missing."""
-    if os.path.exists(JADEITE_EXE):
-        return JADEITE_EXE
-    rel = json.loads(_download_bytes(JADEITE_API))[0]
-    asset = next(a for a in rel.get("assets", [])
-                 if a.get("name", "").endswith(".zip"))
-    zbytes = _download_bytes(asset["browser_download_url"])
-    os.makedirs(JADEITE_DIR, exist_ok=True)
-    with zipfile.ZipFile(io.BytesIO(zbytes)) as z:
-        z.extractall(JADEITE_DIR)
+    """The pinned jadeite (exe + payload DLLs). An older copy stays in place
+    until the new one is downloaded, verified and unpacked."""
     state = load_state()
-    state["jadeite_tag"] = rel.get("tag_name", "")
+    present = os.path.exists(JADEITE_EXE)
+    if present and state.get("jadeite_tag") == JADEITE_TAG:
+        return JADEITE_EXE
+    scripts = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import archives
+    try:
+        zbytes = _verified_download(JADEITE_URL, JADEITE_SHA256)
+        os.makedirs(RUNTIME_DIR, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".jadeite-", dir=RUNTIME_DIR) as work:
+            new = os.path.join(work, "new")
+            os.makedirs(new)
+            archives.extract_zip(io.BytesIO(zbytes), new, max_files=100, max_bytes=64 << 20)
+            if not os.path.isfile(os.path.join(new, "jadeite.exe")):
+                raise RuntimeError("jadeite.exe missing from the archive")
+            if os.path.isdir(JADEITE_DIR):
+                os.rename(JADEITE_DIR, os.path.join(work, "old"))
+            os.rename(new, JADEITE_DIR)
+    except Exception as e:
+        if not present:
+            raise
+        print(f"jadeite update failed, keeping the current one: {e}", file=sys.stderr)
+        return JADEITE_EXE
+    state = load_state()
+    state["jadeite_tag"] = JADEITE_TAG
     save_state(state)
-    return JADEITE_EXE if os.path.exists(JADEITE_EXE) else None
+    return JADEITE_EXE
 
 
 def action_jadeitepath(biz):
@@ -1735,18 +1773,16 @@ def action_autoupdate(*_):
     installed version with the live sophon branch tag; when it changed,
     respawn the install worker (parallel + resumable — the idempotence guard
     passes because the version differs, and only changed files are fetched).
-    Also refreshes jadeite when a new release is tagged."""
+    Also moves jadeite to the version pinned here."""
     state = load_state()
     started = []
-    # jadeite refresh (only when already present and the tag moved)
+    # jadeite refresh (only when already present and not the pinned version)
     try:
         if os.path.exists(JADEITE_EXE):
-            rel = json.loads(_download_bytes(JADEITE_API))[0]
-            tag = rel.get("tag_name", "")
-            if tag and tag != state.get("jadeite_tag"):
-                shutil.rmtree(JADEITE_DIR, ignore_errors=True)
+            if state.get("jadeite_tag") != JADEITE_TAG:
                 ensure_jadeite()
-                started.append(f"jadeite→{tag}")
+                if load_state().get("jadeite_tag") == JADEITE_TAG:
+                    started.append(f"jadeite→{JADEITE_TAG}")
     except Exception as e:
         print(f"jadeite refresh failed: {e}", file=sys.stderr)
 

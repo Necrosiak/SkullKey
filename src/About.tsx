@@ -327,9 +327,12 @@ const DependenciesTab: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
     const socket = useRef<WebSocket | null>(null);
 
     useEffect(() => {
-        serverAPI.callPluginMethod<{}, string>("get_websocket_address", {}).then((address) => {
+        serverAPI.callPluginMethod<{}, { url: string; token: string }>("get_websocket_address", {}).then((address) => {
             if (!address.success) return;
-            socket.current = new WebSocket(address.result);
+            const { url, token } = address.result;
+            const ws = new WebSocket(url);
+            ws.onopen = () => ws.send(JSON.stringify({ token }));
+            socket.current = ws;
             socket.current.onmessage = (event) => {
                 const message = JSON.parse(event.data);
                 setOutput((prev) => prev + message.data + "\n");
