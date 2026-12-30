@@ -83,5 +83,6 @@ please say so on an [issue](https://github.com/Necrosiak/SkullKey/issues).
   ([#17](https://github.com/Necrosiak/SkullKey/issues/17))
 - ProtonPlus, LocalSend and FSearch in Apps & tools
   ([#16](https://github.com/Necrosiak/SkullKey/issues/16), v1.24.0)
+- The logs saved in one click ([#18](https://github.com/Necrosiak/SkullKey/issues/18), v1.26.0)
 - Everything in the expanded view, and the line before the settings
   ([#18](https://github.com/Necrosiak/SkullKey/issues/18), v1.25.0)

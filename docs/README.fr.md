@@ -44,7 +44,7 @@ Un plugin [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader) pour
 
 ## Bugs et idées
 
-Ouvrez une [issue](https://github.com/Necrosiak/SkullKey/issues), même pour un détail. La version du plugin, votre système et les journaux (`~/homebrew/logs/SkullKey/`) aident le plus.
+Ouvrez une [issue](https://github.com/Necrosiak/SkullKey/issues), même pour un détail. La version du plugin, votre système et les journaux (**Enregistrer les journaux dans Téléchargements** dans les réglages, ou `~/homebrew/logs/SkullKey/`) aident le plus.
 
 ---
 

@@ -34,6 +34,10 @@ let _locale: Locale | null = null;
 
 const T: Record<Locale, Dict> = {
   en: {
+    logs_save: "Save logs to Downloads",
+    logs_desc: "One text file to attach when you report a problem. Links, keys, addresses and known names are removed, but check it before sharing.",
+    logs_saved: "Saved: {path}",
+    logs_failed: "The logs could not be saved.",
     menu_entry: "SkullKey in the Steam menu", menu_entry_desc: "Show the SkullKey entry in Steam's main menu. The Quick Access panel stays available either way.",
     view_expanded: "Open expanded view", view_close: "Close",
     ea_installer_warning: "EA's installer reported a problem (code {code}). The game is marked as installed, but may not start.",
@@ -98,6 +102,10 @@ const T: Record<Locale, Dict> = {
     update_available: "Update {version} available",
   },
   fr: {
+    logs_save: "Enregistrer les journaux dans Téléchargements",
+    logs_desc: "Un fichier texte à joindre quand vous signalez un problème. Les liens, clés, adresses et noms connus sont retirés, mais vérifiez-le avant de le partager.",
+    logs_saved: "Enregistré : {path}",
+    logs_failed: "Impossible d’enregistrer les journaux.",
     menu_entry: "SkullKey dans le menu Steam", menu_entry_desc: "Affiche l’entrée SkullKey dans le menu principal de Steam. Le panneau d’accès rapide reste disponible dans tous les cas.",
     view_expanded: "Ouvrir la vue étendue", view_close: "Fermer",
     ea_installer_warning: "L’installeur EA a signalé un problème (code {code}). Le jeu est reconnu comme installé, mais peut ne pas démarrer.",
@@ -152,6 +160,10 @@ const T: Record<Locale, Dict> = {
     update_available: "Mise à jour {version} disponible",
   },
   de: {
+    logs_save: "Protokolle in Downloads speichern",
+    logs_desc: "Eine Textdatei zum Anhängen, wenn du ein Problem meldest. Links, Schlüssel, Adressen und bekannte Namen werden entfernt, prüfe sie aber vor dem Teilen.",
+    logs_saved: "Gespeichert: {path}",
+    logs_failed: "Die Protokolle konnten nicht gespeichert werden.",
     menu_entry: "SkullKey im Steam-Menü", menu_entry_desc: "Zeigt den SkullKey-Eintrag im Steam-Hauptmenü. Das Schnellzugriffspanel bleibt in jedem Fall verfügbar.",
     view_expanded: "Große Ansicht öffnen", view_close: "Schließen",
     ea_installer_warning: "Das EA-Installationsprogramm hat ein Problem gemeldet (Code {code}). Das Spiel wird als installiert erkannt, startet aber möglicherweise nicht.",
@@ -206,6 +218,10 @@ const T: Record<Locale, Dict> = {
     update_available: "Update {version} verfügbar",
   },
   es: {
+    logs_save: "Guardar los registros en Descargas",
+    logs_desc: "Un archivo de texto para adjuntar al informar de un problema. Se quitan enlaces, claves, direcciones y nombres conocidos, pero revísalo antes de compartirlo.",
+    logs_saved: "Guardado: {path}",
+    logs_failed: "No se pudieron guardar los registros.",
     menu_entry: "SkullKey en el menú de Steam", menu_entry_desc: "Muestra la entrada de SkullKey en el menú principal de Steam. El panel de acceso rápido sigue disponible en todo caso.",
     view_expanded: "Abrir vista ampliada", view_close: "Cerrar",
     ea_installer_warning: "El instalador de EA indicó un problema (código {code}). El juego figura como instalado, pero es posible que no se inicie.",
@@ -260,6 +276,10 @@ const T: Record<Locale, Dict> = {
     update_available: "Actualización {version} disponible",
   },
   it: {
+    logs_save: "Salva i registri in Download",
+    logs_desc: "Un file di testo da allegare quando segnali un problema. Link, chiavi, indirizzi e nomi noti vengono rimossi, ma controllalo prima di condividerlo.",
+    logs_saved: "Salvato: {path}",
+    logs_failed: "Impossibile salvare i registri.",
     menu_entry: "SkullKey nel menu di Steam", menu_entry_desc: "Mostra la voce SkullKey nel menu principale di Steam. Il pannello di accesso rapido resta comunque disponibile.",
     view_expanded: "Apri vista estesa", view_close: "Chiudi",
     ea_installer_warning: "Il programma di installazione EA ha segnalato un problema (codice {code}). Il gioco risulta installato, ma potrebbe non avviarsi.",
@@ -314,6 +334,10 @@ const T: Record<Locale, Dict> = {
     update_available: "Aggiornamento {version} disponibile",
   },
   pt: {
+    logs_save: "Guardar os registos em Transferências",
+    logs_desc: "Um ficheiro de texto para anexar ao comunicar um problema. Ligações, chaves, endereços e nomes conhecidos são removidos, mas verifique-o antes de o partilhar.",
+    logs_saved: "Guardado: {path}",
+    logs_failed: "Não foi possível guardar os registos.",
     menu_entry: "SkullKey no menu do Steam", menu_entry_desc: "Mostra a entrada SkullKey no menu principal do Steam. O painel de acesso rápido continua disponível em qualquer caso.",
     view_expanded: "Abrir vista ampliada", view_close: "Fechar",
     ea_installer_warning: "O instalador da EA indicou um problema (código {code}). O jogo é reconhecido como instalado, mas poderá não iniciar.",
@@ -368,6 +392,10 @@ const T: Record<Locale, Dict> = {
     update_available: "Atualização {version} disponível",
   },
   nl: {
+    logs_save: "Logboeken opslaan in Downloads",
+    logs_desc: "Eén tekstbestand om bij een probleemmelding te voegen. Links, sleutels, adressen en bekende namen worden verwijderd, maar controleer het voor je het deelt.",
+    logs_saved: "Opgeslagen: {path}",
+    logs_failed: "De logboeken konden niet worden opgeslagen.",
     menu_entry: "SkullKey in het Steam-menu", menu_entry_desc: "Toont het SkullKey-item in het Steam-hoofdmenu. Het sneltoegangspaneel blijft altijd beschikbaar.",
     view_expanded: "Uitgebreide weergave openen", view_close: "Sluiten",
     ea_installer_warning: "Het EA-installatieprogramma heeft een probleem gemeld (code {code}). Het spel staat als geïnstalleerd, maar start mogelijk niet.",
@@ -422,6 +450,10 @@ const T: Record<Locale, Dict> = {
     update_available: "Update {version} beschikbaar",
   },
   pl: {
+    logs_save: "Zapisz dzienniki w Pobranych",
+    logs_desc: "Jeden plik tekstowy do dołączenia przy zgłaszaniu problemu. Linki, klucze, adresy i znane nazwy są usuwane, ale sprawdź go przed udostępnieniem.",
+    logs_saved: "Zapisano: {path}",
+    logs_failed: "Nie udało się zapisać dzienników.",
     menu_entry: "SkullKey w menu Steam", menu_entry_desc: "Pokazuje pozycję SkullKey w głównym menu Steam. Panel szybkiego dostępu pozostaje dostępny w każdym przypadku.",
     view_expanded: "Otwórz widok rozszerzony", view_close: "Zamknij",
     ea_installer_warning: "Instalator EA zgłosił problem (kod {code}). Gra jest oznaczona jako zainstalowana, ale może się nie uruchomić.",
@@ -476,6 +508,10 @@ const T: Record<Locale, Dict> = {
     update_available: "Dostępna aktualizacja {version}",
   },
   ru: {
+    logs_save: "Сохранить журналы в «Загрузки»",
+    logs_desc: "Один текстовый файл, который можно приложить к сообщению о проблеме. Ссылки, ключи, адреса и известные имена удаляются, но проверьте его перед отправкой.",
+    logs_saved: "Сохранено: {path}",
+    logs_failed: "Не удалось сохранить журналы.",
     menu_entry: "SkullKey в меню Steam", menu_entry_desc: "Показывает пункт SkullKey в главном меню Steam. Панель быстрого доступа остаётся доступной в любом случае.",
     view_expanded: "Открыть расширенный вид", view_close: "Закрыть",
     ea_installer_warning: "Установщик EA сообщил о проблеме (код {code}). Игра отмечена как установленная, но может не запуститься.",

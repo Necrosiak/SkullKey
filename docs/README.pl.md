@@ -44,7 +44,7 @@ Wtyczka [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader) dla St
 
 ## Błędy i pomysły
 
-Otwórz [issue](https://github.com/Necrosiak/SkullKey/issues), nawet w drobnej sprawie. Najbardziej pomagają: wersja wtyczki, system i logi (`~/homebrew/logs/SkullKey/`).
+Otwórz [issue](https://github.com/Necrosiak/SkullKey/issues), nawet w drobnej sprawie. Najbardziej pomagają: wersja wtyczki, system i logi (**Zapisz dzienniki w Pobranych** w ustawieniach, lub `~/homebrew/logs/SkullKey/`).
 
 ---
 

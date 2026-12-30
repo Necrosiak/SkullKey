@@ -44,7 +44,7 @@
 
 ## Ошибки и идеи
 
-Откройте [issue](https://github.com/Necrosiak/SkullKey/issues), даже по мелочи. Больше всего помогают версия плагина, ваша система и журналы (`~/homebrew/logs/SkullKey/`).
+Откройте [issue](https://github.com/Necrosiak/SkullKey/issues), даже по мелочи. Больше всего помогают версия плагина, ваша система и журналы (**Сохранить журналы в «Загрузки»** в настройках, или `~/homebrew/logs/SkullKey/`).
 
 ---
 

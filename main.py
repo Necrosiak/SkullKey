@@ -265,7 +265,8 @@ def _redact(text):
     signing in is hidden, and so is the value of any code, token or password."""
     words = str(text).split(" ")
     for i, word in enumerate(words[:-1]):
-        if _SECRET_WORD.search(word):
+        # "accounts": the names given when switching between store accounts
+        if _SECRET_WORD.search(word) or word == "accounts":
             words = words[:i + 1] + ["[hidden]"]
             break
     return _SECRET_VALUE.sub(r"\1[hidden]", " ".join(words))
@@ -1739,6 +1740,38 @@ class Plugin:
         except Exception as e:
             decky_plugin.logger.warning(f"[errors] could not clarify {actionSet}/{actionName}: {e!r}")
         return result
+
+    async def save_logs(self):
+        """Steamcord #156: the latest logs in Downloads, without anything private."""
+        def work():
+            from pathlib import Path
+            import log_export
+            home, data = Path(decky_plugin.DECKY_USER_HOME), Path(decky_plugin.DECKY_PLUGIN_RUNTIME_DIR)
+            names = []
+            # Accounts kept for switching: only their name is read, never a session.
+            for slot in [*data.glob("store-accounts/*/*/slot.json"), *data.glob("accounts/*/store-accounts/*/*/slot.json")]:
+                try:
+                    names.append(json.loads(slot.read_text(encoding="utf-8"))["name"])
+                except (OSError, ValueError, KeyError, TypeError):
+                    pass
+            try:
+                users = (home / ".local/share/Steam/config/loginusers.vdf").read_text(encoding="utf-8", errors="replace")
+                names += re.findall(r'"(?:AccountName|PersonaName)"\s+"([^"]+)"', users)
+            except OSError:
+                pass
+            r = subprocess.run(["xdg-user-dir", "DOWNLOAD"], capture_output=True, text=True, timeout=5,
+                               env={**os.environ, "HOME": str(home)})
+            folder = r.stdout.strip()
+            if r.returncode or not folder or Path(folder) == home:
+                folder = str(home / "Downloads")
+            # More files than the other plugins: some games have a log of their own.
+            return log_export.save("SkullKey", updater.get_current_version(), decky_plugin.DECKY_PLUGIN_LOG_DIR,
+                                   folder, names, files=8)
+        try:
+            return {"ok": True, "path": await asyncio.to_thread(work)}
+        except Exception as e:
+            decky_plugin.logger.warning(f"[logs] not saved: {e!r}")
+            return {"ok": False}
 
     async def get_logs(self):
         log_dir = decky_plugin.DECKY_PLUGIN_LOG_DIR

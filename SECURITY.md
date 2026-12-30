@@ -14,5 +14,5 @@ What SkullKey does to protect you:
 - Jadeite and hpatchz, used for miHoYo games, are fixed versions checked against a known SHA-256. For Jadeite, that version is read from `jadeite.json` in this repository, which only changes once a new release has been checked.
 - Downloaded archives are refused if they are far too large, or if a link leads outside their folder.
 - The local port used by the dependencies page only accepts Steam's interface, with a key that changes at every start.
-- Sign-in codes are kept out of SkullKey's log.
+- Sign-in codes and account names are kept out of SkullKey's log.
 - Releases have a build attestation: `gh attestation verify SkullKey.zip --repo Necrosiak/SkullKey`.

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.26.0 — 2026-12-30
+
+### New
+
+- **Save logs to Downloads**, in Settings → Logs: one text file to attach when you report a problem. Links, keys, addresses and the names of your Steam and saved store accounts are removed. Please still check it before sharing ([#18](https://github.com/Necrosiak/SkullKey/issues/18)).
+
+### Privacy
+
+- **Account names stay out of the log.** When you switched between two accounts of a store, their names could be written to SkullKey's log, on your device only.
+
+Suggested by [@numeraltrace](https://github.com/numeraltrace). Thank you!
+
+Validation: all tests pass, with new ones for the saved file. On a BC-250, the button was used in Game Mode with real logs, and none of the account names known on that machine was left in the file. Not tested: SteamOS.
+
 ## 1.25.0 — 2026-12-30
 
 ### Changed
