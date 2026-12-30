@@ -1,3 +1,4 @@
+import { goToSteamPage } from "../expandedAccess";
 import {
     Focusable,
     DialogButton,
@@ -13,7 +14,6 @@ import {
     Button,
     joinClassNames,
     ConfirmModal,
-    Navigation,
     FooterLegendProps,
 } from "decky-frontend-lib";
 import { FC, VFC, useEffect, useRef, useState } from "react";
@@ -195,7 +195,7 @@ const GameDisplay: VFC<GameDisplayProperties> = (
         {
             onOptionsButton: () => {
                 closeModal && closeModal();
-                Navigation.Navigate(`/library/app/${steamClientID}`)
+                goToSteamPage(`/library/app/${steamClientID}`);
             },
             onOptionsActionDescription: t('go_steam_page')
         };

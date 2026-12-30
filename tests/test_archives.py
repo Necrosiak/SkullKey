@@ -85,14 +85,64 @@ class Limits(Base):
         archives.extract_tar(self.tar(("a", tarfile.REGTYPE, b"x"), ("ok", tarfile.SYMTYPE, "a")), self.dest)
         self.assertEqual((self.dest / "ok").read_bytes(), b"x")
 
-    @unittest.skipUnless(shutil.which("7z"), "7z is not installed")
-    def test_7z_listing_is_checked_before_unpacking(self):
+    def test_every_tool_is_checked_before_unpacking(self):
         z = self.tmp / "b.7z"
         z.write_bytes(zipped(a=b"0" * 5000, b=b"0"))
-        self.assertTrue(archives.check_7z(z, self.dest, "7z", max_bytes=5001, max_files=2))
-        for limits in ({"max_bytes": 5000}, {"max_files": 1}):
-            with self.assertRaises(archives.ArchiveError):
-                archives.check_7z(z, self.dest, "7z", **limits)
+        tools = [x for x in ("7z", "bsdtar", "unar") if shutil.which(x)]
+        if not tools:
+            self.skipTest("no archive tool is installed")
+        for tool in tools:
+            with self.subTest(tool):
+                self.assertTrue(archives.check_listing(z, self.dest, tool, max_bytes=5001, max_files=2))
+                for limits in ({"max_bytes": 5000}, {"max_files": 1}):
+                    with self.assertRaises(archives.ArchiveError):
+                        archives.check_listing(z, self.dest, tool, **limits)
+
+    # What the tools print for a rar with a folder, a 5000-byte file and a 1-byte file.
+    LISTINGS = {
+        "unrar": "\nArchive: a.rar\nDetails: RAR 5\n\n        Name: d/a\n        Type: File\n        Size: 5000\n"
+                 " Packed size: 20\n\n        Name: b\n        Type: File\n        Size: 1\n Packed size: 1\n\n"
+                 "        Name: d\n        Type: Directory\n    Modified: 2026-12-30\n\n",
+        "unar": json.dumps({"lsarContents": [
+            {"XADFileName": "d/a", "XADFileSize": 5000}, {"XADFileName": "b", "XADFileSize": 1},
+            {"XADFileName": "d", "XADIsDirectory": 1}]}),
+        "bsdtar": "-rw-r--r--  0 0      0        5000 Dec 30 10:00 d/a\n-rw-r--r--  0 0      0           1 Dec 30 10:00 b\n"
+                  "drwxr-xr-x  0 0      0           0 Dec 30 10:00 d\n",
+    }
+    # The same, with one size the tool does not know.
+    UNKNOWN = {"unrar": ("Size: 1\n", "Size: ?\n"), "unar": ('"XADFileSize": 1}', '"x": 1}'),
+               "bsdtar": ("0           1 Dec", "0           ? Dec")}
+
+    def listed(self, tool, text, code=0, **limits):
+        done = mock.Mock(returncode=code, stdout=text.encode())
+        with mock.patch.object(archives.subprocess, "run", return_value=done), \
+             mock.patch.object(archives.shutil, "which", return_value="/usr/bin/x"):
+            return archives.check_listing("a.rar", self.dest, tool, **limits)
+
+    def test_the_tools_for_rar_have_the_same_limits(self):
+        for tool, text in self.LISTINGS.items():
+            with self.subTest(tool):
+                self.assertTrue(self.listed(tool, text, max_bytes=5001, max_files=3))
+                for limits in ({"max_bytes": 5000}, {"max_files": 2}):
+                    with self.assertRaises(archives.ArchiveError):
+                        self.listed(tool, text, **limits)
+
+    def test_what_cannot_be_counted_is_not_unpacked(self):
+        for tool, text in self.LISTINGS.items():
+            with self.subTest(tool):
+                old, new = self.UNKNOWN[tool]
+                self.assertIn(old, text)
+                self.assertFalse(self.listed(tool, text.replace(old, new)))
+                self.assertFalse(self.listed(tool, text, code=2))
+                self.assertFalse(self.listed(tool, ""))
+        import ports
+        commands = []
+        with mock.patch.object(ports.shutil, "which", return_value="/usr/bin/x"), \
+             mock.patch.object(ports.archives, "check_listing", return_value=False), \
+             mock.patch.object(ports.subprocess, "run", side_effect=lambda cmd, **k: commands.append(cmd)):
+            with self.assertRaises(RuntimeError):
+                ports._extract_external("a.rar", self.dest)
+        self.assertEqual(commands, [])
 
     def test_a_link_left_by_an_outside_tool_is_refused(self):
         (self.dest / "in").write_text("x")

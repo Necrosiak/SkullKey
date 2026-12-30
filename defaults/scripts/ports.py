@@ -1492,7 +1492,7 @@ def _extract(archive, dest, shortname, name):
 
 def _extract_external(archive, dest):
     """7z / rar releases: Python has no reader, use the system tools
-    (SteamOS and Bazzite ship 7z; unrar/unar/bsdtar as fallbacks)."""
+    (7z first; the 7z of Bazzite cannot read rar, so unrar/unar/bsdtar follow)."""
     tries = [
         ["7z", "x", "-y", f"-o{dest}", str(archive)],
         ["7za", "x", "-y", f"-o{dest}", str(archive)],
@@ -1503,13 +1503,14 @@ def _extract_external(archive, dest):
     for cmd in tries:
         if not shutil.which(cmd[0]):
             continue
-        if cmd[0].startswith("7z") and not archives.check_7z(archive, dest, cmd[0]):
+        # Never unpack what could not be counted first (#17).
+        if not archives.check_listing(archive, dest, cmd[0]):
             continue
         r = subprocess.run(cmd, capture_output=True, timeout=1800)
         if r.returncode == 0:
             archives.refuse_outside_links(dest)
             return
-    raise RuntimeError("No tool could extract " + Path(archive).name
+    raise RuntimeError("No tool could check and extract " + Path(archive).name
                        + " (install 7z or unrar)")
 
 

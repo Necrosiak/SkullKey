@@ -1,3 +1,4 @@
+import { goToSteamPage, requestSkullKeyExpanded, trackWindow } from "../expandedAccess";
 import { Focusable, ServerAPI, ModalRoot, sleep, gamepadDialogClasses, showModal, Navigation } from "decky-frontend-lib";
 import { QUEUEABLE, cancelCurrent, enqueue } from "../Utils/downloadQueue";
 import { useState, useEffect, VFC, useRef } from "react";
@@ -87,7 +88,8 @@ export const GameDetailsItem: VFC<GameDetailsItemProperties> = ({ serverAPI, sho
             )
             : undefined;
         onInit();
-        return () => disposeNavigation?.();
+        const untrack = closeModal ? trackWindow(closeModal) : undefined;
+        return () => { untrack?.(); disposeNavigation?.(); };
     }, []);
 
     // Fin d install / mise à jour : relire les détails (version, bouton
@@ -322,7 +324,7 @@ export const GameDetailsItem: VFC<GameDetailsItemProperties> = ({ serverAPI, sho
                     notify({
                         title: "SkullKey", body: t("queue_added", { game: name, place }),
                         clickKey: `queue-added:${initActionSet}:${shortname}`,
-                        onClick: () => { Navigation.CloseSideMenus(); Navigation.Navigate("/skullkey-downloads"); },
+                        onClick: () => requestSkullKeyExpanded("downloads"),
                     });
                 }
                 return;
@@ -489,10 +491,7 @@ export const GameDetailsItem: VFC<GameDetailsItemProperties> = ({ serverAPI, sho
             notify({
                 title: "SkullKey", body: t("launch_options_set"),
                 clickKey: `launch-options:${id}`,
-                onClick: () => {
-                    Navigation.CloseSideMenus();
-                    Navigation.Navigate(`/library/app/${id}`);
-                },
+                onClick: () => goToSteamPage(`/library/app/${id}`),
             });
             await appDetailsCache.FetchDataForApp(id)
             await appDetailsStore.RequestAppDetails(id);

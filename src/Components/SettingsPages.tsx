@@ -1,7 +1,8 @@
+import { goToWebPage } from "../expandedAccess";
 // Settings pages: installed games of every platform, and switching platforms
 // on or off. Both reuse the store plumbing: the store's own GetContent with
 // installed=true, and the game page every tab already opens.
-import { ConfirmModal, Focusable, Navigation, ServerAPI, showModal } from "decky-frontend-lib";
+import { ConfirmModal, Focusable, ServerAPI, showModal } from "decky-frontend-lib";
 import { VFC, useEffect, useState } from "react";
 import { ActionSet, ExecuteArgs, ExecuteGetContentArgs, ContentResult, ContentType, GameDataList } from "../Types/Types";
 import { executeAction } from "../Utils/executeAction";
@@ -250,7 +251,7 @@ export const FreeGamesPage: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => {
                 </span>
             </span>
             {o.now && (
-                <Pill onClick={() => { Navigation.CloseSideMenus(); Navigation.NavigateToExternalWeb(o.url); }}>
+                <Pill onClick={() => goToWebPage(o.url)}>
                     {t("free_claim")}
                 </Pill>
             )}

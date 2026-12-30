@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Focusable, DialogButton } from "decky-frontend-lib";
 import { fill, focusHalo } from "./Components/Styled";
 const Button = DialogButton as any;
-export type ExpandedSection = { id: string; label: string; icon?: ReactNode; color?: string };
+export type ExpandedSection = { id: string; label: string; icon?: ReactNode; color?: string; separated?: boolean };
 // A marker beside the frame lets us remove only the surrounding Steam dialog
 // chrome. Work in its owner document (the plugin window is not the modal window),
 // and restore owned style changes when the view closes.
@@ -44,7 +44,7 @@ function DialogChrome() {
 }
 function Item({ section, active, badge, onClick }: { section: ExpandedSection; active: boolean; badge?: string; onClick: () => void }) {
   const [focused, setFocused] = useState(false);
-  return <Button noFocusRing aria-current={active ? "page" : undefined} onClick={onClick} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+  return <Button noFocusRing preferredFocus={active} aria-current={active ? "page" : undefined} onClick={onClick} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
     onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)}
     style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", margin: "0 0 3px", padding: "10px 12px",
       minWidth: 0, minHeight: 38, borderRadius: 8, color: "#fff", textAlign: "left", fontSize: 14, fontWeight: active ? 700 : 500,
@@ -57,6 +57,14 @@ export function ExpandedFrame({ brand, icon, sections, selected, onSelect, onClo
   { brand: string; icon: ReactNode; sections: ExpandedSection[]; selected: string; onSelect: (id: string) => void;
     onClose: () => void; closeLabel: string; children: ReactNode }) {
   const title = sections.find(s => s.id === selected)?.label || brand;
+  // The view can open on any section: show its line, also once the list is complete.
+  const current = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const line = current.current, list = line?.parentElement;
+    if (!line || !list) return;
+    const a = line.getBoundingClientRect(), b = list.getBoundingClientRect();
+    if (a.top < b.top || a.bottom > b.bottom) list.scrollTop += a.top - b.top - (b.height - a.height) / 2;
+  }, [selected, sections.length]);
   return <><DialogChrome /><Focusable flow-children="row" navEntryPreferPosition={2} className="necro-expanded" onScroll={(e: any) => { e.currentTarget.scrollTop = 0; }}
     style={{ display: "flex", width: "96vw", height: "min(80vh, calc(100vh - 160px))", marginLeft: "calc((100% - 96vw) / 2)",
       boxSizing: "border-box", overflow: "hidden", borderRadius: 12, color: "#f4f5f7", background: "#0e151d",
@@ -69,9 +77,12 @@ export function ExpandedFrame({ brand, icon, sections, selected, onSelect, onClo
     <Focusable flow-children="column" className="necro-expanded-side"
       style={{ flexShrink: 0, minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column", borderRight: LINE }}>
       <div style={{ display: "flex", alignItems: "center", gap: 9, fontSize: 18, fontWeight: 800, minHeight: 32, boxSizing: "content-box", padding: "7px 8px 17px", flexShrink: 0 }}>{icon}{brand}</div>
-      <Focusable flow-children="column" className="necro-expanded-sections" style={{ flex: "0 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden", padding: "5px 5px 2px",
+      <Focusable flow-children="column" navEntryPreferPosition={4} className="necro-expanded-sections" style={{ flex: "0 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden", padding: "5px 5px 2px",
           boxSizing: "border-box", borderRadius: 11, background: "rgba(0,0,0,.3)", border: LINE, scrollbarWidth: "none" } as any}>
-        {sections.map(s => <Item key={s.id} section={s} active={s.id === selected} onClick={() => onSelect(s.id)} />)}
+        {sections.map(s => <div key={s.id} ref={s.id === selected ? current : undefined}
+          style={s.separated ? { borderTop: LINE, marginTop: 9, paddingTop: 12 } : undefined}>
+          <Item section={s} active={s.id === selected} onClick={() => onSelect(s.id)} />
+        </div>)}
       </Focusable>
       <div style={{ flexShrink: 0, marginTop: "auto", paddingTop: 12 }}><Item section={{ id: "close", label: closeLabel, icon: <PanelIcon /> }} badge="B" active={false} onClick={onClose} /></div>
     </Focusable>

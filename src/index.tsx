@@ -3,22 +3,20 @@ import {
   Navigation,
   ServerAPI,
   showModal,
-  staticClasses,
-  useParams
+  staticClasses
 } from "decky-frontend-lib";
-import { EXPANDED_EVENT } from "./expandedAccess";
+import { EXPANDED_EVENT, ExpandedRequest, goToSteamPage, goToWebPage, requestSkullKeyExpanded } from "./expandedAccess";
 import { patchMenu } from "./menuEntry";
 import { SkullKeyRoute, openSkullKeyExpanded, closeSkullKeyExpanded } from "./SkullKeyExpanded";
 import { FaSkull } from "react-icons/fa";
 
 import { notify } from "./Components/Styled";
 import { Content } from "./ContentTabs";
-import { About } from "./About";
 import { MainMenuModal } from "./MainMenuModal";
 import { clearClickableNotifications } from "./clickableNotify";
 import { portUpdateNotice } from "./portUpdateNotice";
 import { t } from "./i18n";
-import { DOWNLOADS_ROUTE, SkullKeyDownloadsPage, TopBarDownloads } from "./Components/DownloadsSection";
+import { TopBarDownloads } from "./Components/DownloadsSection";
 import { startQueueRunner } from "./Utils/downloadQueue";
 import { syncCollections } from "./Utils/collections";
 
@@ -59,10 +57,7 @@ async function reportAutoUpdate(serverApi: ServerAPI) {
           : `Update ${notice.version} could not be installed automatically. `
             + "Install it from Decky → Developer → Install plugin from URL.",
         clickKey: `update-${notice.reload ? "installed" : "failed"}:${notice.version}`,
-        onClick: () => {
-          Navigation.CloseSideMenus();
-          Navigation.Navigate("/about-skullkey");
-        },
+        onClick: () => requestSkullKeyExpanded("settings:0"),
       });
       return;
     }
@@ -73,7 +68,7 @@ async function reportAutoUpdate(serverApi: ServerAPI) {
 //@ts-ignore
 export default definePlugin((serverApi: ServerAPI) => {
   serverApi.routerHook.addRoute("/skullkey", () => <SkullKeyRoute serverAPI={serverApi} />);
-  const openExpanded = () => openSkullKeyExpanded(serverApi);
+  const openExpanded = (e: Event) => openSkullKeyExpanded(serverApi, (e as CustomEvent<ExpandedRequest>).detail?.section);
   window.addEventListener(EXPANDED_EVENT, openExpanded);
   const removeMenu = patchMenu(serverApi as any);
 
@@ -93,9 +88,8 @@ export default definePlugin((serverApi: ServerAPI) => {
             body: portUpdateNotice(event.success, event.version),
             clickKey: `port-update:${event.appid}:${event.version}:${event.success}`,
             onClick: () => {
-              Navigation.CloseSideMenus();
               const id = Number(event.appid);
-              Navigation.Navigate(id > 0 ? `/library/app/${id}` : "/about-skullkey");
+              if (id > 0) goToSteamPage(`/library/app/${id}`); else requestSkullKeyExpanded();
             },
           });
         }
@@ -109,8 +103,6 @@ export default definePlugin((serverApi: ServerAPI) => {
   // Installed games into their store collection (artwork on the collection tiles).
   const collectionsSync = setTimeout(() => syncCollections(serverApi), 20000);
 
-  // SkullKey's own Downloads page.
-  serverApi.routerHook.addRoute(DOWNLOADS_ROUTE, () => <SkullKeyDownloadsPage serverAPI={serverApi} />);
   serverApi.routerHook.addGlobalComponent("SkullKeyTopBarDownloads", () => <TopBarDownloads serverAPI={serverApi} />);
   const portsTimer = setInterval(checkPortUpdates, 30000);
 
@@ -126,7 +118,7 @@ export default definePlugin((serverApi: ServerAPI) => {
           title: t("free_notif_title", { store: freeStoreLabel(g.store) }),
           body: g.end ? t("free_notif_body_until", { game: g.title, date: g.end }) : t("free_notif_body", { game: g.title }),
           clickKey: `free-game:${g.id}`,
-          onClick: () => { Navigation.CloseSideMenus(); Navigation.NavigateToExternalWeb(g.url); },
+          onClick: () => goToWebPage(g.url),
         });
       }
     } catch (error) { console.debug("[SkullKey] free games poll", error); }
@@ -170,26 +162,6 @@ export default definePlugin((serverApi: ServerAPI) => {
       }
     })
 
-  serverApi.routerHook.addRoute(
-    "/skullkey-content/:initActionSet/:initAction/:category?",
-    () => {
-      const { initActionSet, initAction, category } = useParams<{ initActionSet: string; initAction: string; category?: string }>();
-      return <Content key={initActionSet + "_" + initAction + "_" + (category ?? "")} serverAPI={serverApi} initActionSet={initActionSet} initAction={initAction} category={category} />;
-    },
-    {
-      exact: true,
-    }
-  );
-  serverApi.routerHook.addRoute(
-    "/about-skullkey",
-    () => {
-      return <About serverAPI={serverApi} />
-    },
-    {
-      exact: true,
-    }
-  );
-
   return {
     title: <div className={staticClasses.Title}>SkullKey</div>,
     content: <Content serverAPI={serverApi} initActionSet="init" initAction="InitActions" />,
@@ -200,10 +172,8 @@ export default definePlugin((serverApi: ServerAPI) => {
       serverApi.routerHook.removeRoute("/skullkey");
       closeSkullKeyExpanded();
       disposed = true;
-      clearInterval(portsTimer); serverApi.routerHook.removeRoute(DOWNLOADS_ROUTE); serverApi.routerHook.removeGlobalComponent("SkullKeyTopBarDownloads"); stopQueue(); clearTimeout(collectionsSync); clearInterval(freeGamesTimer); clearTimeout(freeGamesFirst);
+      clearInterval(portsTimer); serverApi.routerHook.removeGlobalComponent("SkullKeyTopBarDownloads"); stopQueue(); clearTimeout(collectionsSync); clearInterval(freeGamesTimer); clearTimeout(freeGamesFirst);
       clearClickableNotifications("skullkey");
-      serverApi.routerHook.removeRoute("/skullkey-content/:initActionSet/:initAction/:category?");
-      serverApi.routerHook.removeRoute("/about-skullkey");
       unregister.unregister();
     },
   };

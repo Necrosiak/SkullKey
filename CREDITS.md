@@ -79,7 +79,9 @@ please say so on an [issue](https://github.com/Necrosiak/SkullKey/issues).
 
 - The idea of one frame for the expanded view of every plugin
   ([Steamcord #146](https://github.com/Necrosiak/Steamcord/issues/146), v1.23.0)
-- The two security reviews behind 1.23.2 and 1.24.1
+- The three security reviews behind 1.23.2, 1.24.1 and 1.25.0
   ([#17](https://github.com/Necrosiak/SkullKey/issues/17))
 - ProtonPlus, LocalSend and FSearch in Apps & tools
   ([#16](https://github.com/Necrosiak/SkullKey/issues/16), v1.24.0)
+- Everything in the expanded view, and the line before the settings
+  ([#18](https://github.com/Necrosiak/SkullKey/issues/18), v1.25.0)

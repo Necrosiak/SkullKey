@@ -3,6 +3,7 @@
 An archive says how much it holds before anything is written, so one that is far
 bigger than it should be, or that points outside its folder, is refused before
 it can fill the disk. The limits are wide: they stop an archive bomb, not a big game."""
+import json
 import os
 import re
 import shutil
@@ -52,15 +53,60 @@ def extract_tar(archive, dest, mode="r:*", **limits):
         t.extractall(dest, filter=check)
 
 
-def check_7z(archive, dest, tool, **limits):
-    """7z and rar: read the listing first, Python cannot open them."""
+def _sizes_7z(tool, archive):
+    out = _listing([tool, "l", "-slt", "-ba", str(archive)])
+    return None if out is None else [n or "0" for n in re.findall(r"^Size = (.*?)\s*$", out, re.M)]
+
+
+def _sizes_unrar(tool, archive):
+    out = _listing([tool, "lt", "-p-", str(archive)])       # -p-: never ask for a password
+    if out is None:
+        return None
+    # Only a folder may have no size.
+    return [(re.search(r"^\s*Size: *(\S+)", block, re.M)
+             or [0, "0" if re.search(r"^\s*Type: Directory", block, re.M) else "?"])[1]
+            for block in re.split(r"^\s*Name: ", out, flags=re.M)[1:]]
+
+
+def _sizes_unar(tool, archive):
+    # unar comes with lsar, which lists the same archives.
+    out = _listing(["lsar", "-j", str(archive)]) if shutil.which("lsar") else None
+    try:
+        return None if out is None else [
+            "0" if e.get("XADIsDirectory") else str(e.get("XADFileSize"))
+            for e in json.loads(out)["lsarContents"]]
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def _sizes_bsdtar(tool, archive):
+    out = _listing([tool, "-tvf", str(archive)])
+    if out is None:
+        return None
+    # Like "ls -l": rights, links, owner, group, size. A line read wrong is not a number.
+    return [(re.match(r"\S{10,11}\s+\d+\s+\S+\s+\S+\s+(\d+)\s", line) or [0, "?"])[1]
+            for line in out.splitlines() if line.strip()]
+
+
+_SIZES = {"7z": _sizes_7z, "7za": _sizes_7z, "unrar": _sizes_unrar,
+          "unar": _sizes_unar, "bsdtar": _sizes_bsdtar}
+
+
+def _listing(cmd):
+    r = subprocess.run(cmd, capture_output=True, timeout=300, stdin=subprocess.DEVNULL,
+                       env={**os.environ, "LC_ALL": "C.UTF-8"})
+    return r.stdout.decode("utf-8", "replace") if r.returncode == 0 else None
+
+
+def check_listing(archive, dest, tool, **limits):
+    """7z and rar: Python cannot open them, so the tool that will unpack one lists
+    it first. False when it cannot say how much it holds: it must not unpack it."""
     budget = Budget(dest, **limits)
-    listing = subprocess.run([tool, "l", "-slt", "-ba", str(archive)],
-                             capture_output=True, timeout=300)
-    if listing.returncode != 0:
-        return False                # this 7z cannot read it: another tool will try
-    for size in re.findall(r"^Size = (\d*)", listing.stdout.decode("utf-8", "replace"), re.M):
-        budget.add(int(size or 0))
+    sizes = _SIZES[tool](tool, archive)
+    if not sizes or not all(re.fullmatch(r"[0-9]+", size) for size in sizes):
+        return False
+    for size in sizes:
+        budget.add(int(size))
     return True
 
 

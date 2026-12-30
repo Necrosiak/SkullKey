@@ -20,32 +20,16 @@ interface ContentTabsProperties {
     initAction: string;
     layout: 'horizontal' | 'vertical';
     subActionSet: string;
-    category?: string;
 }
 export interface StoreTabsState {
     currentTab: string;
 }
 
-export const ContentTabs: VFC<ContentTabsProperties> = ({ serverAPI, content, initAction, initActionSet, layout, subActionSet, category }) => {
+export const ContentTabs: VFC<ContentTabsProperties> = ({ serverAPI, content, initAction, initActionSet, layout, subActionSet }) => {
     const logger = new Logger("StoreTabs");
     const { cacheState: cacheData, setCacheState: setCacheData } = useCachedState(initActionSet, initAction, 'tabcontent', { currentTab: "-1" });
 
-    // Game stores (Epic/GOG/Amazon) and media/apps live in separate menus: when
-    // a category is supplied only its tabs show in this top bar.
-    const tabs = category
-        ? content.Tabs.filter((t) => (t.Category ?? "games") === category)
-        : content.Tabs;
-
-    // The QAM store cards can force which tab opens (one-shot key).
-    useEffect(() => {
-        try {
-            const forced = localStorage.getItem("sk_forced_tab");
-            if (forced !== null) {
-                localStorage.removeItem("sk_forced_tab");
-                setCacheData({ currentTab: forced });
-            }
-        } catch (e) { }
-    }, []);
+    const tabs = content.Tabs;
 
     const getTabs: () => Tab[] = () => {
         return tabs.map((tab, index) => {
@@ -95,7 +79,7 @@ export const ContentTabs: VFC<ContentTabsProperties> = ({ serverAPI, content, in
     );
 };
 
-export const Content: VFC<{ serverAPI: ServerAPI; initActionSet: string; initAction: string; closeModal?: ()=>void; category?: string}> = ({ serverAPI, initActionSet, initAction, closeModal, category }) => {
+export const Content: VFC<{ serverAPI: ServerAPI; initActionSet: string; initAction: string; closeModal?: ()=>void}> = ({ serverAPI, initActionSet, initAction, closeModal }) => {
     const logger = new Logger("Content");
     const [content, setContent] = useState<ContentResult<ContentType>>({ Type: "Empty", Content: {} });
     const [actionSetName, setActionSetName] = useState("");
@@ -165,7 +149,6 @@ export const Content: VFC<{ serverAPI: ServerAPI; initActionSet: string; initAct
                 initAction={initAction}
                 initActionSet={initActionSet}
                 subActionSet={actionSetName}
-                category={category}
             />;
 
         case "SideBarPage":
@@ -176,7 +159,6 @@ export const Content: VFC<{ serverAPI: ServerAPI; initActionSet: string; initAct
                 initAction={initAction}
                 initActionSet={initActionSet}
                 subActionSet={actionSetName}
-                category={category}
             />;
 
         case "MainMenu":

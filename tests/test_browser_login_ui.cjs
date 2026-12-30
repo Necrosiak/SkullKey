@@ -16,7 +16,7 @@ const source = ts.transpileModule(
   { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.None } }
 ).outputText;
 
-async function run(response, status = { success: true, result: { status: 'done' } }) {
+async function run(response, status = { success: true, result: { status: 'done' } }, viewOpen = false) {
   const calls = [];
   let poll;
   const context = vm.createContext({
@@ -26,6 +26,8 @@ async function run(response, status = { success: true, result: { status: 'done' 
     clearInterval: () => calls.push(["clear"]), Date,
     window: { dispatchEvent: e => calls.push(["event", e.type]) },
     CustomEvent: class { constructor(type) { this.type = type; } },
+    leaveSkullKey: () => { calls.push(['leave']); return viewOpen; },
+    requestSkullKeyExpanded: () => calls.push(['reopen']),
   });
   vm.runInContext(source, context);
   const result = await context.start({ callPluginMethod: async method => {
@@ -55,7 +57,7 @@ test('already connected without URL returns to store without browser or polling'
   const actual = await run({ success: true, result: { ok: true, complete: true } });
   assert.equal(actual.result, true);
   assert.equal(actual.error(), '');
-  assert.deepEqual(actual.calls.filter(x => x[0] !== 'rpc'), [['route', '/fixture']]);
+  assert.deepEqual(actual.calls.filter(x => x[0] !== 'rpc'), [['route', '/fixture'], ['event', 'skullkey-login-done']]);
 });
 
 test('EA CDP startup failure keeps its specific category instead of generic RPC error', async () => {
@@ -69,11 +71,27 @@ test('interactive URL opens browser and starts polling', async () => {
   const actual = await run({ success: true, result: { ok: true, url: 'https://fixture.invalid/' } });
   assert.equal(actual.result, true);
   assert.equal(actual.error(), '');
-  assert.deepEqual(actual.calls.filter(x => x[0] !== 'rpc'), [['web', 'https://fixture.invalid/'], ['timer']]);
+  assert.deepEqual(actual.calls.filter(x => x[0] !== 'rpc'), [['leave'], ['web', 'https://fixture.invalid/'], ['timer']]);
   await actual.poll();
   assert.ok(actual.calls.some(x => x[0] === 'clear'));
   assert.ok(actual.calls.some(x => x[0] === 'route' && x[1] === '/fixture'));
   assert.ok(!actual.calls.some(x => x[1] === 'browser_login_cancel'));
+});
+
+test('the view closes before the sign-in page opens, and comes back after it', async () => {
+  const web = { success: true, result: { ok: true, url: 'https://fixture.invalid/' } };
+  const inline = { success: true, result: { ok: true, inline: true } };   // Xbox
+  for (const response of [web, inline]) {
+    const actual = await run(response, undefined, true);
+    assert.equal(actual.calls.filter(x => x[0] !== 'rpc')[0][0], 'leave');
+    assert.ok(!actual.calls.some(x => x[0] === 'reopen'));
+    await actual.poll();
+    const names = actual.calls.map(x => x[0]);
+    assert.ok(names.indexOf('route') < names.indexOf('reopen'));
+  }
+  const closed = await run(web);
+  await closed.poll();
+  assert.ok(!closed.calls.some(x => x[0] === 'reopen'));
 });
 
 test('interactive error cancels and returns to store', async () => {
@@ -106,6 +124,8 @@ async function runCaller(store, needsBrowser, response) {
     Navigation: { Navigate: route => calls.push(['route', route]),
                   NavigateToExternalWeb: url => calls.push(['web', url]) },
     setInterval: () => 1, clearInterval: () => {}, Date,
+    window: { dispatchEvent: () => {} }, CustomEvent: class {},
+    leaveSkullKey: () => false, requestSkullKeyExpanded: () => {},
     setContent: content => calls.push(['content', content]),
     setLoggedIn: state => calls.push(['logged', state]),
     executeAction: async (_api, actionSet, action) => {
@@ -152,7 +172,7 @@ for (const store of ['EA', 'GOG', 'Epic', 'Amazon']) {
 test("Xbox inline sign-in polls without opening a URL", async () => {
   const actual = await run({ success: true, result: { ok: true, inline: true, platform: "Xbox" } });
   assert.equal(actual.result, true);
-  assert.deepEqual(actual.calls.filter(x => x[0] !== "rpc"), [["timer"]]);
+  assert.deepEqual(actual.calls.filter(x => x[0] !== "rpc"), [["leave"], ["timer"]]);
   await actual.poll();
   assert.ok(actual.calls.some(x => x[0] === "route" && x[1] === "/fixture"));
 });

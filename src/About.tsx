@@ -1,7 +1,8 @@
+import { goToWebPage } from "./expandedAccess";
 // Settings & About page — fully rewritten for this fork (no upstream content).
 // One sidebar: Settings / Dependencies / Logs / About (+ Developer). All
 // user-facing text goes through i18n (t()).
-import { ConfirmModal, DialogBody, DialogControlsSection, Focusable, Navigation, ServerAPI, SidebarNavigation, showModal } from "decky-frontend-lib";
+import { ConfirmModal, Focusable, ServerAPI, showModal } from "decky-frontend-lib";
 import { VFC, useEffect, useRef, useState } from "react";
 import { HiOutlineQrCode } from "react-icons/hi2";
 import { SiEpicgames, SiGithub, SiGogdotcom } from "react-icons/si";
@@ -455,7 +456,7 @@ const AboutTab: VFC = () => (
             <Section title={t("sec_project")} color="#67a3ff" icon={FaCode}>
                 <Focusable style={{ display: "flex", gap: 6 }} flow-children="row" navEntryPreferPosition={2}>
                     <div style={{ flex: 1, display: "flex" }}>
-                        <ActionCard color="#67a3ff" center={false} onClick={() => Navigation.NavigateToExternalWeb(GITHUB_URL)}>
+                        <ActionCard color="#67a3ff" center={false} onClick={() => goToWebPage(GITHUB_URL)}>
                             <SiGithub size={13} />
                             <span style={{ flex: 1, textAlign: "left" }}>{t("github_line", { repo: "Necrosiak/SkullKey" })}</span>
                         </ActionCard>
@@ -480,21 +481,7 @@ const AboutTab: VFC = () => (
     </div>
 );
 
-export const About: VFC<{ serverAPI: ServerAPI; }> = ({ serverAPI }) => {
-    const [isDeveloperMode] = useState(localStorage.getItem('sk_developermode') === "true");
-
-    return (
-        <DialogBody>
-            <DialogControlsSection style={{ height: "calc(100%)" }}>
-                <SidebarNavigation key="1" pages={aboutPages(serverAPI, isDeveloperMode)}
-                    showTitle
-                />
-            </DialogControlsSection >
-        </DialogBody >
-    );
-};
-
-// Shared by the existing settings page and the expanded view.
+// The settings sections of the expanded view.
 export function aboutPages(serverAPI: ServerAPI, isDeveloperMode: boolean) {
     return [
                     {

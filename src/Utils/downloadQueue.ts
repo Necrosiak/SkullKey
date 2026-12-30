@@ -1,4 +1,5 @@
-import { Navigation, ServerAPI } from "decky-frontend-lib";
+import { ServerAPI } from "decky-frontend-lib";
+import { goToSteamPage } from "../expandedAccess";
 import { executeAction } from "./executeAction";
 import { configureShortcut } from "./utils";
 import { defaultProton, nativeShortcut } from "./compat";
@@ -250,7 +251,7 @@ async function tick() {
                 const id = await finishInstall(api, done.set, done.shortname, done.name);
                 notify({
                     title: "SkullKey", body: [t("queue_done", { game: done.name }), installerWarning(p)].filter(Boolean).join("\n"), clickKey: `queue-done:${done.set}:${done.shortname}`,
-                    onClick: () => { Navigation.CloseSideMenus(); Navigation.Navigate(`/library/app/${id}`); },
+                    onClick: () => goToSteamPage(`/library/app/${id}`),
                 });
             }
             return;

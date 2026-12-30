@@ -1,4 +1,5 @@
-import { Focusable, Menu, MenuItem, Navigation, ServerAPI, Spinner, gamepadTabbedPageClasses, showContextMenu, showModal } from "decky-frontend-lib";
+import { requestSkullKeyExpanded, goToWebPage } from "../expandedAccess";
+import { Focusable, Menu, MenuItem, ServerAPI, Spinner, gamepadTabbedPageClasses, showContextMenu, showModal } from "decky-frontend-lib";
 import { CARD, KitCss, MUTED, Pill, TextField } from "./Kit";
 import { openDiskAdd } from "./DiskAddModal";
 import { ContentResult, ContentType, ExecuteArgs, GameData, GameDataList, MenuAction, ScriptActions } from "../Types/Types";
@@ -183,11 +184,8 @@ export const GridContent: VFC<GridContentProps> = ({ content, serverAPI, initAct
                 <IconBtn color={storeTheme(initActionSet).color} label={t("menu_actions")} onClick={actionsMenu} disabled={!scriptActions}>
                     <FaSlidersH style={{ verticalAlign: 'middle' }} />
                 </IconBtn>
-                {/* Steam's Downloads page, where SkullKey's queue is shown on top */}
-                <IconBtn color={storeTheme(initActionSet).color} label={t("dl_title")} onClick={() => {
-                    Navigation.CloseSideMenus();
-                    Navigation.Navigate("/skullkey-downloads");
-                }}>
+                {/* The Downloads section of the expanded view */}
+                <IconBtn color={storeTheme(initActionSet).color} label={t("dl_title")} onClick={() => requestSkullKeyExpanded("downloads")}>
                     <FaDownload style={{ verticalAlign: 'middle' }} />
                 </IconBtn>
                 {hasTabConfig && <IconBtn color={storeTheme(initActionSet).color} label={t("menu_config")} onClick={() => showModal(
@@ -204,7 +202,7 @@ export const GridContent: VFC<GridContentProps> = ({ content, serverAPI, initAct
                 {content.storeURL &&
                     <IconBtn color={storeTheme(initActionSet).color} label={t("open_store")} onClick={() => {
                         if (content.storeURL)
-                            Navigation.NavigateToExternalWeb(content.storeURL);
+                            goToWebPage(content.storeURL);
                     }}>
                         <FaStore />
                     </IconBtn>}

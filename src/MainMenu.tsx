@@ -1,4 +1,4 @@
-import { Focusable, ModalRoot, Navigation, ServerAPI, showModal } from "decky-frontend-lib";
+import { Focusable, ModalRoot, ServerAPI, showModal } from "decky-frontend-lib";
 import { VFC, useEffect, useState } from "react";
 import { FaCog, FaDownload, FaExpandAlt, FaGamepad, FaPlay, FaPuzzlePiece, FaSkull, FaStore } from "react-icons/fa";
 import QRCode from "react-qr-code";
@@ -6,7 +6,6 @@ import { StoreContent, ContentType, StoreTabsContent, ExecuteArgs, ActionSet } f
 import { executeAction } from "./Utils/executeAction";
 import { ActionCard, storeTheme, ACCENT } from "./Components/Styled";
 import { CARD, Kit, MUTED, NavRow, PanelSection, Plain, Press, Tile } from "./Components/Kit";
-import { DOWNLOADS_ROUTE } from "./Components/DownloadsSection";
 import { requestSkullKeyExpanded } from "./expandedAccess";
 import { t, tabLabel } from "./i18n";
 
@@ -60,65 +59,45 @@ export const MainMenu: VFC<{ serverApi: ServerAPI; content: StoreContent; initAc
 
     useEffect(() => {
         if (localStorage.getItem('sk_firstlaunch') != "false") {
-            Navigation.CloseSideMenus();
-            Navigation.Navigate("/about-skullkey");
+            open("settings:0");
             localStorage.setItem('sk_firstlaunch', 'false');
         }
     }, []);
-
-    const openStore = (category?: string, tabIndex?: number) => {
-        Navigation.CloseSideMenus();
-        if (closeModal) closeModal();
-        if (tabIndex !== undefined) {
-            // pre-select the tab: the store page reads this key on mount. The
-            // index is relative to the (category-filtered) tabs shown there.
-            try {
-                localStorage.setItem("sk_forced_tab", String(tabIndex));
-            } catch (e) { }
-        }
-        const action = content.Panels?.[0]?.Actions?.[0]?.ActionId ?? "SkullKeyInit";
-        const base = `/skullkey-content/${encodeURIComponent(initActionSet)}/${encodeURIComponent(action)}`;
-        Navigation.Navigate(category ? `${base}/${encodeURIComponent(category)}` : base);
-    };
 
     // Game stores (Epic/GOG/Amazon) and media/apps get their own menu so they
     // never share the store page's top bar.
     const gameTabs = storeTabs.filter((t) => (t.Category ?? "games") === "games");
     const mediaTabs = storeTabs.filter((t) => t.Category === "media");
 
-    const go = (route: string) => {
-        Navigation.CloseSideMenus();
-        closeModal?.();
-        Navigation.Navigate(route);
-    };
-    const renderRows = (group: typeof storeTabs, category: string) => (
+    const open = (section?: string) => { closeModal?.(); requestSkullKeyExpanded(section); };
+    const renderRows = (group: typeof storeTabs) => (
         <Focusable flow-children="column" style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-            {group.map((tab, index) => {
+            {group.map(tab => {
                 const { color, icon } = storeTheme(tab.Title);
-                return <NavRow key={tab.Title} icon={icon} color={color} label={tabLabel(tab.Title)} onClick={() => openStore(category, index)} />;
+                return <NavRow key={tab.Title} icon={icon} color={color} label={tabLabel(tab.Title)} onClick={() => open("store:" + tab.ActionId)} />;
             })}
         </Focusable>
     );
 
     return (
         <Kit>
-            <Plain><Header serverApi={serverApi} onDownloads={() => go(DOWNLOADS_ROUTE)}
-                onExpand={() => { closeModal?.(); requestSkullKeyExpanded(); }} /></Plain>
+            <Plain><Header serverApi={serverApi} onDownloads={() => open("downloads")}
+                onExpand={() => open()} /></Plain>
             {storeTabs.length === 0 && (
                 <PanelSection title={t("stores")} icon={FaStore}>
-                    <NavRow icon={FaStore} label={t("open_store")} onClick={() => openStore()} />
+                    <NavRow icon={FaStore} label={t("open_store")} onClick={() => open()} />
                 </PanelSection>
             )}
             {gameTabs.length > 0 && (
-                <PanelSection title={t("cat_games")} icon={FaGamepad}>{renderRows(gameTabs, "games")}</PanelSection>
+                <PanelSection title={t("cat_games")} icon={FaGamepad}>{renderRows(gameTabs)}</PanelSection>
             )}
             {mediaTabs.length > 0 && (
-                <PanelSection title={t("cat_media")} icon={FaPlay}>{renderRows(mediaTabs, "media")}</PanelSection>
+                <PanelSection title={t("cat_media")} icon={FaPlay}>{renderRows(mediaTabs)}</PanelSection>
             )}
             <PanelSection title={t("plugin")} icon={FaPuzzlePiece}>
                 <Focusable flow-children="column" style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                    <NavRow icon={FaDownload} label={t("dl_title")} onClick={() => go(DOWNLOADS_ROUTE)} />
-                    <NavRow icon={FaCog} label={t("settings_about")} onClick={() => go("/about-skullkey")} />
+                    <NavRow icon={FaDownload} label={t("dl_title")} onClick={() => open("downloads")} />
+                    <NavRow icon={FaCog} label={t("settings_about")} onClick={() => open("settings:0")} />
                 </Focusable>
             </PanelSection>
         </Kit>

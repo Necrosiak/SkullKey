@@ -2,6 +2,7 @@ import { ModalRoot, Navigation, ServerAPI, showModal } from "decky-frontend-lib"
 import { useEffect, useState } from "react";
 import { FaSkull as Skull, FaDownload as Download, FaCog as Cog } from "react-icons/fa";
 import { deferredView } from "./deferredView";
+import { closeWindowsAbove, trackWindow } from "./expandedAccess";
 import { ExpandedFrame, ExpandedSection } from "./ExpandedFrame";
 import { aboutPages } from "./About";
 import { Content } from "./ContentTabs";
@@ -14,17 +15,21 @@ import { t, tabLabel } from "./i18n";
 
 const Modal = ModalRoot as any;
 const FaSkull = Skull as any, FaDownload = Download as any, FaCog = Cog as any;
-let modal: { Close: () => void } | null = null;
-let opening = false;
+type View = { close: () => void; select?: (section: string) => void };
+let view = null as View | null;
 let lastSection = "downloads";
+type Catalogue = { setName: string; tabs: StoreTabsContent["Tabs"] };
+// Shown at once the next time, so the right line has the focus; still read again.
+let lastCatalogue = null as Catalogue | null;
 let routeServerAPI: ServerAPI | null = null;
 const deferredExpanded = deferredView(() => { if (routeServerAPI) openSkullKeyExpanded(routeServerAPI); });
-function Expanded({ serverAPI, closeModal }: { serverAPI: ServerAPI; closeModal?: () => void }) {
+function Expanded({ serverAPI, closeModal, mounted }: { serverAPI: ServerAPI; closeModal?: () => void;
+  mounted: (select: (section: string) => void) => () => void }) {
   const [selected, select] = useState(lastSection);
-  const [catalogue, setCatalogue] = useState<{ setName: string; tabs: StoreTabsContent["Tabs"] } | null>(null);
+  const [catalogue, setCatalogue] = useState(lastCatalogue);
   const [failed, setFailed] = useState(false);
   const [revision, reload] = useState(0);
-  useEffect(() => () => { modal = null; opening = false; }, []);
+  useEffect(() => mounted(select), []);
   useEffect(() => {
     let alive = true;
     setFailed(false);
@@ -35,7 +40,8 @@ function Expanded({ serverAPI, closeModal }: { serverAPI: ServerAPI; closeModal?
         if (!setName) throw new Error("Missing store catalogue");
         const result = await executeAction<ExecuteArgs, StoreTabsContent>(serverAPI, setName, "GetContent", { inputData: "" });
         if (result?.Type !== "StoreTabs" || !Array.isArray(result.Content?.Tabs)) throw new Error("Invalid store catalogue");
-        if (alive) setCatalogue({ setName, tabs: result.Content.Tabs });
+        lastCatalogue = { setName, tabs: result.Content.Tabs };
+        if (alive) setCatalogue(lastCatalogue);
       } catch { if (alive) setFailed(true); }
     })();
     return () => { alive = false; };
@@ -47,7 +53,7 @@ function Expanded({ serverAPI, closeModal }: { serverAPI: ServerAPI; closeModal?
       const theme = storeTheme(tab.Title), Icon = theme.icon;
       return { id: "store:" + tab.ActionId, label: tabLabel(tab.Title), color: theme.color, icon: <Icon /> };
     }),
-    ...settings.map((page, i) => ({ id: "settings:" + i, label: page.title as string, icon: <FaCog /> })),
+    ...settings.map((page, i) => ({ id: "settings:" + i, label: page.title as string, icon: <FaCog />, separated: i === 0 })),
   ];
   const valid = sections.some(s => s.id === selected);
   const current = valid || !catalogue ? selected : "downloads";
@@ -63,13 +69,26 @@ function Expanded({ serverAPI, closeModal }: { serverAPI: ServerAPI; closeModal?
     </ExpandedFrame>
   </Modal>;
 }
-export function openSkullKeyExpanded(serverAPI: ServerAPI) {
-  if (opening || modal) return;
-  opening = true;
-  try { Navigation.CloseSideMenus(); modal = showModal(<Expanded serverAPI={serverAPI} />); }
-  catch (error) { opening = false; console.error("[SkullKey] expanded view", error); }
+/** Open the view, or move the open one to this section. */
+export function openSkullKeyExpanded(serverAPI: ServerAPI, section?: string) {
+  if (section) lastSection = section;
+  Navigation.CloseSideMenus();
+  if (view) {
+    closeWindowsAbove(view.close);
+    if (section) view.select?.(section);
+    return;
+  }
+  let modal: { Close: () => void } | null = null;
+  const own: View = { close: () => { forget(); modal?.Close(); } };
+  const untrack = trackWindow(own.close);
+  // Closed is closed, even if Steam removes the window later: it can open again.
+  const forget = () => { untrack(); if (view === own) view = null; };
+  view = own;
+  try {
+    modal = showModal(<Expanded serverAPI={serverAPI} mounted={select => { own.select = select; return forget; }} />);
+  } catch (error) { forget(); console.error("[SkullKey] expanded view", error); }
 }
-export function closeSkullKeyExpanded() { deferredExpanded.cancel(); routeServerAPI = null; modal?.Close(); modal = null; opening = false; }
+export function closeSkullKeyExpanded() { deferredExpanded.cancel(); routeServerAPI = null; view?.close(); }
 export function SkullKeyRoute({ serverAPI }: { serverAPI: ServerAPI }) {
   useEffect(() => {
     Navigation.NavigateBack();

@@ -1,4 +1,5 @@
-import { Focusable, Navigation, ServerAPI } from "decky-frontend-lib";
+import { Focusable, ServerAPI } from "decky-frontend-lib";
+import { requestSkullKeyExpanded } from "../expandedAccess";
 import React, { VFC, useEffect, useState } from "react";
 import { FaSkull, FaTimes, FaDownload, FaListUl, FaPause, FaPlay } from "react-icons/fa";
 import { storeTheme } from "./Styled";
@@ -255,16 +256,6 @@ export const SkullKeyDownloads: VFC<{ serverAPI: ServerAPI; showEmpty?: boolean;
     );
 };
 
-// SkullKey's own Downloads page (route /skullkey-downloads), opened from the
-// download button of every store tab and from the queue notifications.
-export const SkullKeyDownloadsPage: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) => (
-    <div style={{ marginTop: 40, height: "calc(100% - 40px)", overflowY: "auto", background: "#0e141b", padding: "0 24px 60px", boxSizing: "border-box" }}>
-        <SkullKeyDownloads serverAPI={serverAPI} showEmpty />
-    </div>
-);
-
-export const DOWNLOADS_ROUTE = "/skullkey-downloads";
-
 // Top bar indicator, like Steam's own download icon: shown while SkullKey
 // downloads, a skull that fills from the bottom with the whole job (download
 // + install). It is placed INSIDE Steam's row of top bar icons (a portal in
@@ -336,7 +327,7 @@ export const TopBarDownloads: VFC<{ serverAPI: ServerAPI }> = ({ serverAPI }) =>
     const createPortal = (window as any).SP_REACTDOM?.createPortal;
     if (!createPortal) return probe;
     const nav = holder.parentElement ? rowNavContext(holder.parentElement) : null;
-    const open = () => Navigation.Navigate(DOWNLOADS_ROUTE);
+    const open = () => requestSkullKeyExpanded("downloads");
     // Like Steam's download icon: the icon, and a thin blue line under it
     // that fills with the game being downloaded.
     const button = (

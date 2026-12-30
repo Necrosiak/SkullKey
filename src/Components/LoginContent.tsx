@@ -1,3 +1,4 @@
+import { leaveSkullKey, requestSkullKeyExpanded } from "../expandedAccess";
 import { ConfirmModal, DialogButton, DialogLabel, Navigation, ServerAPI, showModal, Focusable } from "decky-frontend-lib";
 import { ReactElement, VFC, useEffect, useState } from "react";
 import {
@@ -33,6 +34,7 @@ const startBrowserLogin = async (serverAPI: ServerAPI, actionSet: string, route:
     browserLoginError = "";
     if (res.complete) {
         Navigation.Navigate(route);
+        window.dispatchEvent(new CustomEvent("skullkey-login-done"));
         return true;
     }
     // Xbox opens its own Steam browser page (the worker drives it): no URL.
@@ -40,6 +42,8 @@ const startBrowserLogin = async (serverAPI: ServerAPI, actionSet: string, route:
         browserLoginError = "browser login failed";
         return false;
     }
+    // The sign-in page is one of Steam's: it would open under our window.
+    const wasOpen = leaveSkullKey();
     if (res.url) Navigation.NavigateToExternalWeb(res.url);
     if (browserPoll) clearInterval(browserPoll);
     const started = Date.now();
@@ -58,6 +62,7 @@ const startBrowserLogin = async (serverAPI: ServerAPI, actionSet: string, route:
             // NavigateBack : dans le navigateur il recule dans SON historique
             // (Epic = 3 pages) au lieu de le quitter (mesuré 04/10).
             Navigation.Navigate(route);
+            if (wasOpen) requestSkullKeyExpanded();
             // Xbox signs in on its own page: the store page never left, so
             // tell it to reload the account bar and the grid.
             if (status === "done") window.dispatchEvent(new CustomEvent("skullkey-login-done"));

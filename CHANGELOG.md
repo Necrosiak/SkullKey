@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.25.0 — 2026-12-30
+
+### Changed
+
+- **Everything opens in one place** ([#18](https://github.com/Necrosiak/SkullKey/issues/18)). The stores, the downloads and the settings now open in the expanded view, wherever you start from: the quick menu, the download icon in the top bar or a notification. The separate full-screen pages are gone.
+- **A line separates the stores from the settings** in the menu of that view, which now opens on the line you picked.
+
+### Fixes
+
+- **Pages no longer open behind the window.** The download button of a store opened its page behind the expanded view, and so did links, "go to the Steam page" and the sign-in pages. The download button now switches to Downloads. For the others, SkullKey closes its window first, and it comes back after you have signed in.
+
+### Security
+
+- **Every archive is counted before it is unpacked** ([#17](https://github.com/Necrosiak/SkullKey/issues/17)). The limits of 1.24.1 only worked for archives that `7z` can read. The `7z` of Bazzite cannot read rar, contrary to what we wrote, so a rar was unpacked without them. `unrar`, `unar` and `bsdtar` now have the same limits, and an archive that none of them can count is refused. In the catalog, only Sly Cooper comes as a rar.
+
+Both reported by [@numeraltrace](https://github.com/numeraltrace). Thank you!
+
+Validation: all tests pass, with new ones for these cases. On a BC-250: a real rar was counted by `unrar` and `unar`, unpacked, and refused above the limit. The quick menu, the download button and the way back after signing in were tried in Game Mode, with a simulated sign-in. Not tested: a real sign-in with this version, a web page opened from SkullKey, a full install of Sly Cooper, `bsdtar` with a rar, SteamOS.
+
 ## 1.24.2 — 2026-12-29
 
 ### Changed
